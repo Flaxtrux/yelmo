@@ -6,6 +6,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 pub const DEFAULT_HOVER_DELAY_MS: u32 = 300;
 pub const MAX_HOVER_DELAY_MS: u32 = 2000;
+pub const DEFAULT_THEME: &str = "caballero";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -18,12 +19,18 @@ fn default_hover_delay() -> u32 {
     DEFAULT_HOVER_DELAY_MS
 }
 
+fn default_theme() -> String {
+    DEFAULT_THEME.to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Config {
     pub language: Language,
     #[serde(default = "default_hover_delay")]
     pub hover_delay_ms: u32,
+    #[serde(default = "default_theme")]
+    pub theme: String,
 }
 
 impl Default for Config {
@@ -31,6 +38,7 @@ impl Default for Config {
         Self {
             language: Language::En,
             hover_delay_ms: DEFAULT_HOVER_DELAY_MS,
+            theme: default_theme(),
         }
     }
 }
@@ -57,16 +65,24 @@ impl ConfigState {
     pub fn hover_delay_ms(&self) -> u32 {
         self.lock().hover_delay_ms.min(MAX_HOVER_DELAY_MS)
     }
+
+    pub fn replace_theme(&self, theme: String) {
+        self.lock().theme = theme;
+    }
 }
 
-fn config_path() -> Option<PathBuf> {
+pub fn app_dir() -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     let base = std::env::var_os("APPDATA").map(PathBuf::from);
     #[cfg(not(target_os = "windows"))]
     let base = std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")));
-    base.map(|dir| dir.join("Yelmo").join("config.json"))
+    base.map(|dir| dir.join("Yelmo"))
+}
+
+fn config_path() -> Option<PathBuf> {
+    app_dir().map(|dir| dir.join("config.json"))
 }
 
 pub fn load() -> Config {
@@ -117,6 +133,24 @@ pub fn set_language(app: AppHandle, state: State<ConfigState>, language: Languag
 pub fn set_hover_delay(app: AppHandle, state: State<ConfigState>, delay_ms: u32) -> Result<Config, String> {
     let mut next = state.get();
     next.hover_delay_ms = delay_ms.min(MAX_HOVER_DELAY_MS);
+    save(&next)?;
+    state.replace(next.clone());
+    emit_changed(&app, &next);
+    Ok(next)
+}
+
+#[tauri::command]
+pub fn set_theme(
+    app: AppHandle,
+    state: State<ConfigState>,
+    themes: State<crate::theme::ThemeRegistry>,
+    theme: String,
+) -> Result<Config, String> {
+    if !themes.contains(&theme) {
+        return Err(format!("tema desconocido: {theme}"));
+    }
+    let mut next = state.get();
+    next.theme = theme;
     save(&next)?;
     state.replace(next.clone());
     emit_changed(&app, &next);

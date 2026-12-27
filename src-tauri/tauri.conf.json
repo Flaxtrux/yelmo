@@ -31,7 +31,7 @@
         "label": "settings",
         "title": "Yelmo",
         "width": 512,
-        "height": 336,
+        "height": 384,
         "resizable": false,
         "maximizable": false,
         "minimizable": false,
@@ -49,6 +49,9 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
+    "resources": {
+      "../tema-caballero": "themes/caballero"
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

@@ -4,17 +4,29 @@ mod config;
 mod locales;
 mod notch;
 mod platform;
+mod theme;
 mod tray;
 
-use config::{ConfigState, get_config, set_hover_delay, set_language};
+use config::{ConfigState, get_config, set_hover_delay, set_language, set_theme};
 use notch::{NotchState, notch_hover, place_initial};
 use tauri::{Manager, WindowEvent};
+use theme::{ThemeRegistry, list_themes, theme_asset};
 
 fn main() {
     let config = config::load();
     tauri::Builder::default()
         .manage(ConfigState::new(config))
         .setup(|app| {
+            let themes = ThemeRegistry::discover(app.handle());
+            {
+                let state = app.state::<ConfigState>();
+                if !themes.contains(&state.get().theme) {
+                    if let Some(id) = themes.fallback_id() {
+                        state.replace_theme(id.to_string());
+                    }
+                }
+            }
+            app.manage(themes);
             app.manage(NotchState::default());
             if let Some(window) = app.get_webview_window("main") {
                 if let Err(error) = place_initial(&window) {
@@ -39,6 +51,9 @@ fn main() {
             get_config,
             set_language,
             set_hover_delay,
+            set_theme,
+            list_themes,
+            theme_asset,
             notch_hover
         ])
         .run(tauri::generate_context!())

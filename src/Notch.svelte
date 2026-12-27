@@ -5,33 +5,48 @@
   import { getConfig, type Config, type Language } from './lib/config';
   import { translate } from './lib/i18n';
   import Knight from './lib/Knight.svelte';
-  import notchUrl from '../tema-caballero/interfaz/notch.png';
+  import type { Mood } from './lib/theme';
+  import { applyTheme, themeState } from './lib/theme.svelte';
 
   type Phase = 'closed' | 'open' | 'closing';
 
   let phase = $state<Phase>('closed');
   let language = $state<Language>('en');
+  let mood = $state<Mood>('reposo');
+  const theme = $derived(themeState.current);
 
   const t = (key: string) => translate(language, key);
+
+  function useTheme(id: string) {
+    void applyTheme(id).catch((error) => console.error('No se pudo cargar el tema', error));
+  }
 
   onMount(() => {
     const unlisteners: UnlistenFn[] = [];
     let disposed = false;
 
     async function subscribe() {
-      const offPhase = await listen<{ phase: Phase }>('notch-phase', (event) => {
-        phase = event.payload.phase;
-      });
-      const offConfig = await listen<Config>('config-changed', (event) => {
-        language = event.payload.language;
-      });
+      const offs = await Promise.all([
+        listen<{ phase: Phase }>('notch-phase', (event) => {
+          phase = event.payload.phase;
+        }),
+        listen<Config>('config-changed', (event) => {
+          language = event.payload.language;
+          useTheme(event.payload.theme);
+        }),
+        listen<{ state: Mood }>('knight-state', (event) => {
+          mood = event.payload.state;
+        }),
+      ]);
       if (disposed) {
-        offPhase();
-        offConfig();
+        offs.forEach((off) => off());
         return;
       }
-      unlisteners.push(offPhase, offConfig);
-      language = (await getConfig()).language;
+      unlisteners.push(...offs);
+      const config = await getConfig();
+      if (disposed) return;
+      language = config.language;
+      useTheme(config.theme);
     }
 
     void subscribe();
@@ -50,21 +65,23 @@
   });
 </script>
 
-{#if phase === 'closed'}
-  <main class="notch closed" style="--notch: url({notchUrl})">
-    <Knight />
-  </main>
-{:else}
-  <main
-    class={phase === 'closing' ? 'notch open closing' : 'notch open'}
-    style="--notch: url({notchUrl})"
-  >
-    <Knight />
-    <div class="copy">
-      <p class="title">{t('notch.ready')}</p>
-      <p class="hint">{t('notch.hint')}</p>
-    </div>
-  </main>
+{#if theme}
+  {#if phase === 'closed'}
+    <main class="notch closed" style="--notch: url('{theme.interfaceUrls.notch}')">
+      <Knight state={mood} />
+    </main>
+  {:else}
+    <main
+      class={phase === 'closing' ? 'notch open closing' : 'notch open'}
+      style="--notch: url('{theme.interfaceUrls.notch}')"
+    >
+      <Knight state={mood} />
+      <div class="copy">
+        <p class="title">{t('notch.ready')}</p>
+        <p class="hint">{t('notch.hint')}</p>
+      </div>
+    </main>
+  {/if}
 {/if}
 
 <style>
@@ -114,7 +131,7 @@
     font-weight: 700;
     line-height: 1;
     white-space: nowrap;
-    color: #dfe4ee;
+    color: var(--color-light, #dfe4ee);
   }
 
   .hint {
@@ -122,7 +139,7 @@
     font-size: calc(8 * var(--u));
     line-height: 1;
     white-space: nowrap;
-    color: #e3b04b;
+    color: var(--color-accent, #e3b04b);
   }
 
   @keyframes slide-in {

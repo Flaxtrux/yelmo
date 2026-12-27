@@ -14,9 +14,9 @@
 
 :root {
   --u: 2px;
-  font-family: 'Pixelify Sans', sans-serif;
+  font-family: var(--font-family, 'Pixelify Sans', sans-serif);
   font-size: 16px;
-  color: #dfe4ee;
+  color: var(--color-light, #dfe4ee);
   background: transparent;
 }
 

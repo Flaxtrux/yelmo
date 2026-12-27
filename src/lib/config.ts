@@ -5,6 +5,7 @@ export type Language = 'en' | 'es';
 export interface Config {
   language: Language;
   hoverDelayMs: number;
+  theme: string;
 }
 
 export function getConfig(): Promise<Config> {
@@ -17,4 +18,8 @@ export function setLanguage(language: Language): Promise<Config> {
 
 export function setHoverDelay(delayMs: number): Promise<Config> {
   return invoke<Config>('set_hover_delay', { delayMs });
+}
+
+export function setTheme(theme: string): Promise<Config> {
+  return invoke<Config>('set_theme', { theme });
 }

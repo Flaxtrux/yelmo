@@ -5,26 +5,48 @@
     getConfig,
     setHoverDelay,
     setLanguage,
+    setTheme,
     type Config,
     type Language,
   } from './lib/config';
   import { translate } from './lib/i18n';
-  import panelUrl from '../tema-caballero/interfaz/panel.png';
-  import buttonUrl from '../tema-caballero/interfaz/boton.png';
-  import buttonPressedUrl from '../tema-caballero/interfaz/boton-pulsado.png';
+  import { themeDisplayName, type Theme } from './lib/theme';
+  import { applyTheme, loadThemes, themeState } from './lib/theme.svelte';
 
   const languages: Language[] = ['en', 'es'];
   const MIN_DELAY = 0;
   const MAX_DELAY = 2000;
   const STEP = 50;
 
-  let config = $state<Config>({ language: 'en', hoverDelayMs: 300 });
+  let config = $state<Config>({ language: 'en', hoverDelayMs: 300, theme: 'caballero' });
   let delay = $state(300);
+  const theme = $derived(themeState.current);
+  const themeStyle = $derived(
+    theme
+      ? `--panel: url('${theme.interfaceUrls.panel}'); --button: url('${theme.interfaceUrls.button}'); --button-pressed: url('${theme.interfaceUrls.buttonPressed}')`
+      : '',
+  );
 
   const t = (key: string) => translate(config.language, key);
 
+  function apply(next: Config) {
+    config = next;
+    delay = next.hoverDelayMs;
+    void applyTheme(next.theme).catch((error) =>
+      console.error('No se pudo cargar el tema', error),
+    );
+  }
+
   async function choose(next: Language) {
     config = await setLanguage(next);
+  }
+
+  async function chooseTheme(id: string) {
+    apply(await setTheme(id));
+  }
+
+  function name(entry: Theme): string {
+    return themeDisplayName(entry, config.language);
   }
 
   function previewDelay(event: Event) {
@@ -35,11 +57,6 @@
     const input = event.currentTarget as HTMLInputElement;
     config = await setHoverDelay(Number(input.value));
     delay = config.hoverDelayMs;
-  }
-
-  function apply(next: Config) {
-    config = next;
-    delay = next.hoverDelayMs;
   }
 
   onMount(() => {
@@ -55,7 +72,13 @@
         return;
       }
       unlisteners.push(off);
-      const loaded = await getConfig();
+      const [loaded] = await Promise.all([
+        getConfig(),
+        loadThemes().catch((error) => {
+          console.error('No se pudieron cargar los temas', error);
+          return [];
+        }),
+      ]);
       if (!disposed) {
         apply(loaded);
       }
@@ -70,10 +93,7 @@
   });
 </script>
 
-<main
-  class="settings"
-  style="--panel: url({panelUrl}); --button: url({buttonUrl}); --button-pressed: url({buttonPressedUrl})"
->
+<main class="settings" style={themeStyle}>
   <section class="panel">
     <h1>{t('settings.title')}</h1>
     <div class="row">
@@ -86,6 +106,20 @@
             onclick={() => choose(code)}
           >
             {t(`language.${code}`)}
+          </button>
+        {/each}
+      </div>
+    </div>
+    <div class="row">
+      <span class="label" id="theme-label">{t('settings.theme')}</span>
+      <div class="choices" role="group" aria-labelledby="theme-label">
+        {#each themeState.available as entry (entry.id)}
+          <button
+            type="button"
+            aria-pressed={config.theme === entry.id}
+            onclick={() => chooseTheme(entry.id)}
+          >
+            {name(entry)}
           </button>
         {/each}
       </div>
@@ -117,8 +151,8 @@
     width: 100%;
     height: 100%;
     padding: 16px;
-    background: #1d1b29;
-    color: #dfe4ee;
+    background: var(--color-ink, #1d1b29);
+    color: var(--color-light, #dfe4ee);
   }
 
   .panel {
@@ -132,7 +166,7 @@
     border-style: solid;
     border-color: transparent;
     border-width: 16px;
-    border-image-source: var(--panel);
+    border-image-source: var(--panel, none);
     border-image-slice: 8 fill;
     border-image-width: 16px;
     border-image-repeat: stretch;
@@ -144,7 +178,7 @@
     font-size: 24px;
     font-weight: 700;
     line-height: 1;
-    color: #e3b04b;
+    color: var(--color-accent, #e3b04b);
   }
 
   .row {
@@ -163,6 +197,8 @@
 
   .choices {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 8px;
   }
 
@@ -171,7 +207,7 @@
     height: 56px;
     padding: 0 8px;
     border: 16px solid transparent;
-    border-image-source: var(--button);
+    border-image-source: var(--button, none);
     border-image-slice: 8 fill;
     border-image-width: 16px;
     border-image-repeat: stretch;
@@ -185,11 +221,11 @@
   }
 
   button[aria-pressed='true'] {
-    border-image-source: var(--button-pressed);
+    border-image-source: var(--button-pressed, var(--button, none));
   }
 
   button:focus-visible {
-    outline: 2px solid #e3b04b;
+    outline: 2px solid var(--color-accent, #e3b04b);
     outline-offset: 2px;
   }
 
@@ -202,7 +238,7 @@
   input[type='range'] {
     width: 128px;
     margin: 0;
-    accent-color: #e3b04b;
+    accent-color: var(--color-accent, #e3b04b);
     cursor: pointer;
   }
 

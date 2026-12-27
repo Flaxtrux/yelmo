@@ -11,7 +11,7 @@ Todo lo necesario está en esta carpeta. No hay que descargar nada.
 | `iconos/` | Selección de Pixelarticons. "Anterior" es `forward.svg` en espejo | MIT |
 | `fuente/` | Pixelify Sans 400 y 700 | OFL 1.1 |
 | `generador/arte.py` | Genera sprites, fondos, interfaz y `theme.json` (requiere Pillow) | MIT |
-| `theme.json` | Estados, fotogramas, velocidad y fondos | |
+| `theme.json` | Estados, fotogramas, velocidad, paleta, interfaz, fuentes y fondos | |
 
 ## Uso
 - Escala siempre por múltiplos enteros y sin suavizado.

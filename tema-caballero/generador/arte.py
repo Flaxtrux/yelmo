@@ -350,8 +350,23 @@ ANIMS = {
                    ((0, 2, 0, 24, 6), (1, 0, 1, 25, 4), (0, -2, 0, 2, 8), (1, 0, 1, 3, 6))]),
 }
 
+PALETTE = {
+    "ink": "1d1b29", "surface": "2b2e47", "panel": "3a3e5b", "muted": "646c82",
+    "steel": "9aa3b5", "light": "dfe4ee", "accent": "e3b04b", "red": "c63d4f",
+    "redDark": "8a2a40", "boot": "4a3530", "blade": "eef3fa", "skin": "e8b48c",
+    "hair": "6b4632", "stone": "6d6866", "glow": "ffd86b",
+}
+INTERFACE = {
+    "notch": "interfaz/notch.png", "panel": "interfaz/panel.png",
+    "button": "interfaz/boton.png", "buttonPressed": "interfaz/boton-pulsado.png",
+}
+FONT = {
+    "regular": "fuente/pixelify-sans-latin-400-normal.woff2",
+    "bold": "fuente/pixelify-sans-latin-700-normal.woff2",
+}
 theme = {"id": "caballero", "name": {"es": "Caballero", "en": "Knight"}, "author": "Yelmo", "license": "CC-BY-SA-4.0",
-         "frame": [32, 32], "animations": {}, "wallpaper": {k: f"fondo/{k}-1920x1080.png" for k in SKIES}}
+         "frame": [32, 32], "palette": {k: "#" + v for k, v in PALETTE.items()}, "interface": INTERFACE, "font": FONT,
+         "animations": {}, "wallpaper": {k: f"fondo/{k}-1920x1080.png" for k in SKIES}}
 preview = []
 for name, (fps, frames) in ANIMS.items():
     sheet = Image.new("RGBA", (32 * len(frames), 32), CLEAR)

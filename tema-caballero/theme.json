@@ -10,6 +10,33 @@
     32,
     32
   ],
+  "palette": {
+    "ink": "#1d1b29",
+    "surface": "#2b2e47",
+    "panel": "#3a3e5b",
+    "muted": "#646c82",
+    "steel": "#9aa3b5",
+    "light": "#dfe4ee",
+    "accent": "#e3b04b",
+    "red": "#c63d4f",
+    "redDark": "#8a2a40",
+    "boot": "#4a3530",
+    "blade": "#eef3fa",
+    "skin": "#e8b48c",
+    "hair": "#6b4632",
+    "stone": "#6d6866",
+    "glow": "#ffd86b"
+  },
+  "interface": {
+    "notch": "interfaz/notch.png",
+    "panel": "interfaz/panel.png",
+    "button": "interfaz/boton.png",
+    "buttonPressed": "interfaz/boton-pulsado.png"
+  },
+  "font": {
+    "regular": "fuente/pixelify-sans-latin-400-normal.woff2",
+    "bold": "fuente/pixelify-sans-latin-700-normal.woff2"
+  },
   "animations": {
     "reposo": {
       "file": "sprites/reposo.png",

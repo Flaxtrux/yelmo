@@ -10,7 +10,7 @@ Download the installer from the latest GitHub Release and run it. The current bu
 
 ## Status
 
-Phase 1: hover-open notch with configurable delay, tray icon (settings, pause, quit) and settings window for language and open delay. Themes and modules are built phase by phase.
+Phase 2: hover-open notch with configurable delay, tray icon, settings window (language, theme, open delay), knight animations and a theme system that switches frames, palette, font and interface without restarting. Modules are built phase by phase.
 
 ## Privacy
 
@@ -18,7 +18,7 @@ Yelmo has no accounts, no telemetry and makes no background network connections.
 
 ## Themes
 
-A theme is a folder of PNG files and a `theme.json` file. The first theme is the knight theme included in the repository; its format is documented inside its folder.
+A theme is a folder of PNG files and a `theme.json` file. The first theme is the knight theme in `tema-caballero/`. See `THEMES.md` for the format and how to install your own themes.
 
 ## Credits and license
 

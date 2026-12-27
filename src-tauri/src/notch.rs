@@ -22,6 +22,11 @@ struct PhaseEvent {
     phase: Phase,
 }
 
+#[derive(Clone, Serialize)]
+struct KnightEvent {
+    state: &'static str,
+}
+
 pub struct NotchState {
     phase: Mutex<Phase>,
     paused: AtomicBool,
@@ -231,5 +236,7 @@ pub fn toggle_pause(app: &AppHandle) {
             Phase::Closing => {}
         }
     }
+    let mood = if paused { "dormido" } else { "reposo" };
+    let _ = app.emit("knight-state", KnightEvent { state: mood });
     crate::tray::refresh(app);
 }
