@@ -78,7 +78,7 @@
     border-color: transparent;
     border-width: calc(4 * var(--u));
     border-image-source: var(--notch);
-    border-image-slice: 8 fill;
+    border-image-slice: 4 fill;
     border-image-width: calc(4 * var(--u));
     border-image-repeat: stretch;
     image-rendering: pixelated;
