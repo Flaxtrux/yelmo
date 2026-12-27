@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod config;
 mod locales;
 mod notch;
@@ -18,10 +20,10 @@ fn main() {
                 if let Err(error) = place_initial(&window) {
                     eprintln!("No se pudo colocar el notch: {error}");
                 }
-                let _ = window.show();
                 if let Err(error) = platform::prepare_notch(&window) {
                     eprintln!("No se pudo preparar el notch: {error}");
                 }
+                let _ = window.show();
             }
             tray::setup(app)?;
             Ok(())

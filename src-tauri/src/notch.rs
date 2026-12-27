@@ -129,7 +129,8 @@ fn hover_enter(app: &AppHandle) {
                     if state.paused.load(Ordering::SeqCst) {
                         return;
                     }
-                    if *state.lock_phase() != Phase::Closed {
+                    let phase = *state.lock_phase();
+                    if phase != Phase::Closed {
                         return;
                     }
                     open_now(&main_handle);
@@ -152,8 +153,24 @@ fn open_now(app: &AppHandle) {
 }
 
 fn hover_leave(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        if let (Ok(cursor), Ok(position), Ok(size)) = (
+            window.cursor_position(),
+            window.outer_position(),
+            window.outer_size(),
+        ) {
+            let inside_x = cursor.x >= position.x as f64
+                && cursor.x < position.x as f64 + size.width as f64;
+            let inside_y = cursor.y >= position.y as f64
+                && cursor.y < position.y as f64 + size.height as f64;
+            if inside_x && inside_y {
+                return;
+            }
+        }
+    }
     let state = app.state::<NotchState>();
-    match *state.lock_phase() {
+    let phase = *state.lock_phase();
+    match phase {
         Phase::Closed => {
             state.next_generation();
         }
@@ -175,7 +192,8 @@ fn start_closing(app: &AppHandle, state: &NotchState) {
             if state.generation.load(Ordering::SeqCst) != generation {
                 return;
             }
-            if *state.lock_phase() != Phase::Closing {
+            let phase = *state.lock_phase();
+            if phase != Phase::Closing {
                 return;
             }
             close_now(&main_handle);
@@ -204,7 +222,8 @@ pub fn toggle_pause(app: &AppHandle) {
     let paused = !state.paused.load(Ordering::SeqCst);
     state.paused.store(paused, Ordering::SeqCst);
     if paused {
-        match *state.lock_phase() {
+        let phase = *state.lock_phase();
+        match phase {
             Phase::Closed => {
                 state.next_generation();
             }
