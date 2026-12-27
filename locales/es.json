@@ -1,10 +1,25 @@
 {
+  "app": {
+    "name": "Yelmo"
+  },
   "notch": {
-    "test": "Caballero en guardia",
-    "language": "Idioma"
+    "ready": "Listo",
+    "hint": "Ajustes en la bandeja"
   },
   "language": {
     "en": "English",
     "es": "Español"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "language": "Idioma",
+    "hoverDelay": "Retardo al abrir",
+    "milliseconds": "{value} ms"
+  },
+  "tray": {
+    "settings": "Ajustes",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "quit": "Salir"
   }
 }

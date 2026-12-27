@@ -10,7 +10,7 @@ Download the installer from the latest GitHub Release and run it. The current bu
 
 ## Status
 
-Phase 0: application skeleton, Windows installer and language switching (English and Spanish). The notch behaviour, tray, settings, themes and modules are built phase by phase.
+Phase 1: hover-open notch with configurable delay, tray icon (settings, pause, quit) and settings window for language and open delay. Themes and modules are built phase by phase.
 
 ## Privacy
 

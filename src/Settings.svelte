@@ -1,0 +1,188 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import {
+    getConfig,
+    setHoverDelay,
+    setLanguage,
+    type Config,
+    type Language,
+  } from './lib/config';
+  import { translate } from './lib/i18n';
+  import panelUrl from '../tema-caballero/interfaz/panel.png';
+  import buttonUrl from '../tema-caballero/interfaz/boton.png';
+  import buttonPressedUrl from '../tema-caballero/interfaz/boton-pulsado.png';
+
+  const languages: Language[] = ['en', 'es'];
+  const MIN_DELAY = 0;
+  const MAX_DELAY = 2000;
+  const STEP = 50;
+
+  let config = $state<Config>({ language: 'en', hoverDelayMs: 300 });
+  let delay = $state(300);
+
+  const t = (key: string) => translate(config.language, key);
+
+  async function choose(next: Language) {
+    config = await setLanguage(next);
+  }
+
+  function previewDelay(event: Event) {
+    delay = Number((event.currentTarget as HTMLInputElement).value);
+  }
+
+  async function commitDelay(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    config = await setHoverDelay(Number(input.value));
+    delay = config.hoverDelayMs;
+  }
+
+  onMount(async () => {
+    config = await getConfig();
+    delay = config.hoverDelayMs;
+  });
+</script>
+
+<main
+  class="settings"
+  style="--panel: url({panelUrl}); --button: url({buttonUrl}); --button-pressed: url({buttonPressedUrl})"
+>
+  <section class="panel">
+    <h1>{t('settings.title')}</h1>
+    <div class="row">
+      <span class="label" id="language-label">{t('settings.language')}</span>
+      <div class="choices" role="group" aria-labelledby="language-label">
+        {#each languages as code}
+          <button
+            type="button"
+            aria-pressed={config.language === code}
+            onclick={() => choose(code)}
+          >
+            {t(`language.${code}`)}
+          </button>
+        {/each}
+      </div>
+    </div>
+    <div class="row">
+      <label class="label" for="hover-delay">{t('settings.hoverDelay')}</label>
+      <div class="delay">
+        <input
+          id="hover-delay"
+          type="range"
+          min={MIN_DELAY}
+          max={MAX_DELAY}
+          step={STEP}
+          value={delay}
+          oninput={previewDelay}
+          onchange={commitDelay}
+        />
+        <output for="hover-delay">
+          {t('settings.milliseconds').replace('{value}', String(delay))}
+        </output>
+      </div>
+    </div>
+  </section>
+</main>
+
+<style>
+  .settings {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    background: #1d1b29;
+    color: #dfe4ee;
+  }
+
+  .panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    height: 100%;
+    padding: 16px 24px;
+    border-style: solid;
+    border-color: transparent;
+    border-width: 16px;
+    border-image-source: var(--panel);
+    border-image-slice: 8 fill;
+    border-image-width: 16px;
+    border-image-repeat: stretch;
+    image-rendering: pixelated;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+    color: #e3b04b;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 56px;
+  }
+
+  .label {
+    font-size: 20px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .choices {
+    display: flex;
+    gap: 8px;
+  }
+
+  button {
+    box-sizing: border-box;
+    height: 56px;
+    padding: 0 8px;
+    border: 16px solid transparent;
+    border-image-source: var(--button);
+    border-image-slice: 8 fill;
+    border-image-width: 16px;
+    border-image-repeat: stretch;
+    image-rendering: pixelated;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  button[aria-pressed='true'] {
+    border-image-source: var(--button-pressed);
+  }
+
+  button:focus-visible {
+    outline: 2px solid #e3b04b;
+    outline-offset: 2px;
+  }
+
+  .delay {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  input[type='range'] {
+    width: 128px;
+    margin: 0;
+    accent-color: #e3b04b;
+    cursor: pointer;
+  }
+
+  output {
+    min-width: 80px;
+    font-size: 20px;
+    line-height: 1;
+    text-align: right;
+    white-space: nowrap;
+  }
+</style>

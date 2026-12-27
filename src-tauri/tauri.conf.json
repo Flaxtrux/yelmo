@@ -14,14 +14,31 @@
       {
         "label": "main",
         "title": "Yelmo",
-        "width": 592,
-        "height": 88,
+        "width": 96,
+        "height": 96,
         "resizable": false,
         "decorations": false,
         "transparent": true,
         "alwaysOnTop": true,
         "skipTaskbar": true,
-        "shadow": false
+        "shadow": false,
+        "focus": false,
+        "focusable": false,
+        "visible": false,
+        "center": false
+      },
+      {
+        "label": "settings",
+        "title": "Yelmo",
+        "width": 512,
+        "height": 336,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "center": true,
+        "visible": false,
+        "theme": "dark",
+        "backgroundColor": "#1d1b29"
       }
     ],
     "security": {

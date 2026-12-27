@@ -1,10 +1,25 @@
 {
+  "app": {
+    "name": "Yelmo"
+  },
   "notch": {
-    "test": "Knight on guard",
-    "language": "Language"
+    "ready": "Ready",
+    "hint": "Settings in the tray"
   },
   "language": {
     "en": "English",
     "es": "Español"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "hoverDelay": "Open delay",
+    "milliseconds": "{value} ms"
+  },
+  "tray": {
+    "settings": "Settings",
+    "pause": "Pause",
+    "resume": "Resume",
+    "quit": "Quit"
   }
 }
