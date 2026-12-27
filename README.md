@@ -1,19 +1,27 @@
 # Yelmo
 
-Notch pixel art para el escritorio, con un caballero que reacciona a lo que pasa en el PC. Windows 11 primero; Linux después. Sin cuentas ni telemetría.
+A pixel-art notch for the desktop, with a knight that reacts to what happens on your PC. Windows 11 first; Linux later.
 
-## Instalación
+Yelmo is built with Tauri 2 (Rust backend and Svelte frontend) instead of Electron. The Windows installer is about 1.4 MB, there are no accounts or telemetry, and it makes no background connections.
 
-Descarga el instalador de la última Release de GitHub y ejecútalo.
+## Installation
 
-## Estado
+Download the installer from the latest GitHub Release and run it. The current build is unsigned, so Windows SmartScreen may show a warning.
 
-Fase 0: esqueleto, instalador de Windows y cambio de idioma.
+## Status
 
-## Privacidad
+Phase 0: application skeleton, Windows installer and language switching (English and Spanish). The notch behaviour, tray, settings, themes and modules are built phase by phase.
 
-Yelmo no tiene cuentas, telemetría ni conexiones en segundo plano. La configuración se guarda en `%APPDATA%\Yelmo\config.json`.
+## Privacy
 
-## Temas
+Yelmo has no accounts, no telemetry and makes no background network connections. Settings are stored in `%APPDATA%\Yelmo\config.json`.
 
-Un tema es una carpeta con PNG y un `theme.json`. El primer tema está en `tema-caballero/` y su formato se describe en `tema-caballero/RECURSOS.md`.
+## Themes
+
+A theme is a folder of PNG files and a `theme.json` file. The first theme is in `tema-caballero/`; its format is described in `tema-caballero/RECURSOS.md`.
+
+## Credits and license
+
+Third-party assets are listed in `CREDITS.md`.
+
+Code is licensed under MIT. Artwork is licensed under CC BY-SA 4.0.
