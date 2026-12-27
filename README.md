@@ -18,7 +18,7 @@ Yelmo has no accounts, no telemetry and makes no background network connections.
 
 ## Themes
 
-A theme is a folder of PNG files and a `theme.json` file. The first theme is in `tema-caballero/`; its format is described in `tema-caballero/RECURSOS.md`.
+A theme is a folder of PNG files and a `theme.json` file. The first theme is the knight theme included in the repository; its format is documented inside its folder.
 
 ## Credits and license
 
