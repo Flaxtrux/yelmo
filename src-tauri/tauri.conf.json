@@ -37,6 +37,7 @@
         "minimizable": false,
         "center": true,
         "visible": false,
+        "focus": false,
         "theme": "Dark",
         "backgroundColor": "#1d1b29"
       }
