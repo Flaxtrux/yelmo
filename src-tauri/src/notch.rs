@@ -5,8 +5,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, Monitor, PhysicalPosition, PhysicalSize, WebviewWindow};
 
-const CLOSED_ART: (u32, u32) = (48, 48);
-const OPEN_ART: (u32, u32) = (176, 48);
+const CLOSED_ART: (u32, u32) = (40, 40);
+const OPEN_ART: (u32, u32) = (160, 40);
 const CLOSE_ANIMATION_MS: u64 = 120;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
