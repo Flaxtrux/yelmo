@@ -14,8 +14,8 @@
       {
         "label": "main",
         "title": "Yelmo",
-        "width": 640,
-        "height": 96,
+        "width": 576,
+        "height": 88,
         "resizable": false,
         "decorations": false,
         "transparent": true,

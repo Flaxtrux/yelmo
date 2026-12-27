@@ -374,8 +374,8 @@ def panel(fill, name, notch=False):
 
 panel("2b2e47", "notch", notch=True)
 panel("3a3e5b", "panel")
-panel("646c82", "boton")
-panel("2b2e47", "boton-pulsado")
+panel("2b2e47", "boton")
+panel("646c82", "boton-pulsado")
 (OUT / "theme.json").write_text(json.dumps(theme, indent=2, ensure_ascii=False))
 
 contact = Image.new("RGBA", (128, 32 * len(preview)), rgb("3a3e5b"))

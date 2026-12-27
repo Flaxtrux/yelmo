@@ -75,7 +75,7 @@
 
   button {
     box-sizing: border-box;
-    height: 64px;
+    height: 56px;
     padding: 0 8px;
     border: 16px solid transparent;
     border-image: var(--button) 8 fill / 16px stretch;
