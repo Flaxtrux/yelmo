@@ -51,10 +51,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 8px;
     width: 100%;
     height: 100%;
-    padding: 0 16px;
+    padding: 0 8px;
     border: 16px solid transparent;
     border-image: var(--notch) 8 fill / 16px stretch;
     image-rendering: pixelated;
