@@ -1,0 +1,55 @@
+{
+  "id": "caballero",
+  "name": {
+    "es": "Caballero",
+    "en": "Knight"
+  },
+  "author": "Yelmo",
+  "license": "CC-BY-SA-4.0",
+  "frame": [
+    32,
+    32
+  ],
+  "animations": {
+    "reposo": {
+      "file": "sprites/reposo.png",
+      "frames": 4,
+      "fps": 6
+    },
+    "trabajando": {
+      "file": "sprites/trabajando.png",
+      "frames": 4,
+      "fps": 8
+    },
+    "permiso": {
+      "file": "sprites/permiso.png",
+      "frames": 4,
+      "fps": 6
+    },
+    "terminado": {
+      "file": "sprites/terminado.png",
+      "frames": 4,
+      "fps": 8
+    },
+    "error": {
+      "file": "sprites/error.png",
+      "frames": 4,
+      "fps": 8
+    },
+    "dormido": {
+      "file": "sprites/dormido.png",
+      "frames": 4,
+      "fps": 6
+    },
+    "musica": {
+      "file": "sprites/musica.png",
+      "frames": 4,
+      "fps": 8
+    }
+  },
+  "wallpaper": {
+    "manana": "fondo/manana-1920x1080.png",
+    "tarde": "fondo/tarde-1920x1080.png",
+    "noche": "fondo/noche-1920x1080.png"
+  }
+}
