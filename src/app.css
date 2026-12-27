@@ -1,0 +1,35 @@
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('../tema-caballero/fuente/pixelify-sans-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('../tema-caballero/fuente/pixelify-sans-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 16px;
+  color: #dfe4ee;
+  background: transparent;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}

@@ -1,0 +1,10 @@
+{
+  "notch": {
+    "test": "Caballero en guardia",
+    "language": "Idioma"
+  },
+  "language": {
+    "en": "English",
+    "es": "Español"
+  }
+}
