@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { listen, type UnlistenFn } from '@tauri-apps/api/event';
   import {
     getConfig,
     setHoverDelay,
@@ -36,9 +37,36 @@
     delay = config.hoverDelayMs;
   }
 
-  onMount(async () => {
-    config = await getConfig();
-    delay = config.hoverDelayMs;
+  function apply(next: Config) {
+    config = next;
+    delay = next.hoverDelayMs;
+  }
+
+  onMount(() => {
+    const unlisteners: UnlistenFn[] = [];
+    let disposed = false;
+
+    async function subscribe() {
+      const off = await listen<Config>('config-changed', (event) => {
+        apply(event.payload);
+      });
+      if (disposed) {
+        off();
+        return;
+      }
+      unlisteners.push(off);
+      const loaded = await getConfig();
+      if (!disposed) {
+        apply(loaded);
+      }
+    }
+
+    void subscribe();
+
+    return () => {
+      disposed = true;
+      unlisteners.forEach((off) => off());
+    };
   });
 </script>
 

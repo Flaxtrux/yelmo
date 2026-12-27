@@ -50,7 +50,7 @@ impl ConfigState {
         self.lock().clone()
     }
 
-    fn replace(&self, config: Config) {
+    pub fn replace(&self, config: Config) {
         *self.lock() = config;
     }
 

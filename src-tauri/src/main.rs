@@ -6,15 +6,18 @@ mod notch;
 mod platform;
 mod tray;
 
-use config::{ConfigState, get_config, set_hover_delay, set_language};
+use config::{Config, ConfigState, get_config, set_hover_delay, set_language};
 use notch::{NotchState, notch_hover, place_initial};
-use tauri::{Manager, WindowEvent};
+use tauri::{Emitter, Manager, WindowEvent};
 
 fn main() {
     tauri::Builder::default()
+        .manage(ConfigState::new(Config::default()))
         .setup(|app| {
             let handle = app.handle();
-            app.manage(ConfigState::new(config::load(handle)));
+            let loaded = config::load(handle);
+            app.state::<ConfigState>().replace(loaded.clone());
+            let _ = app.emit("config-changed", &loaded);
             app.manage(NotchState::default());
             if let Some(window) = app.get_webview_window("main") {
                 if let Err(error) = place_initial(&window) {
