@@ -50,7 +50,7 @@ impl ConfigState {
         self.lock().clone()
     }
 
-    pub fn replace(&self, config: Config) {
+    fn replace(&self, config: Config) {
         *self.lock() = config;
     }
 
@@ -59,17 +59,18 @@ impl ConfigState {
     }
 }
 
-fn config_path(app: &AppHandle) -> Result<PathBuf, String> {
-    let dir = app
-        .path()
-        .config_dir()
-        .map_err(|error| error.to_string())?
-        .join("Yelmo");
-    Ok(dir.join("config.json"))
+fn config_path() -> Option<PathBuf> {
+    #[cfg(target_os = "windows")]
+    let base = std::env::var_os("APPDATA").map(PathBuf::from);
+    #[cfg(not(target_os = "windows"))]
+    let base = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")));
+    base.map(|dir| dir.join("Yelmo").join("config.json"))
 }
 
-pub fn load(app: &AppHandle) -> Config {
-    let Ok(path) = config_path(app) else {
+pub fn load() -> Config {
+    let Some(path) = config_path() else {
         return Config::default();
     };
     let mut config: Config = fs::read_to_string(path)
@@ -80,8 +81,8 @@ pub fn load(app: &AppHandle) -> Config {
     config
 }
 
-fn save(app: &AppHandle, config: &Config) -> Result<(), String> {
-    let path = config_path(app)?;
+fn save(config: &Config) -> Result<(), String> {
+    let path = config_path().ok_or_else(|| "no hay carpeta de configuración".to_string())?;
     if let Some(dir) = path.parent() {
         fs::create_dir_all(dir).map_err(|error| error.to_string())?;
     }
@@ -102,7 +103,7 @@ pub fn get_config(state: State<ConfigState>) -> Config {
 pub fn set_language(app: AppHandle, state: State<ConfigState>, language: Language) -> Result<Config, String> {
     let mut next = state.get();
     next.language = language;
-    save(&app, &next)?;
+    save(&next)?;
     state.replace(next.clone());
     crate::tray::refresh(&app);
     if let Some(window) = app.get_webview_window("settings") {
@@ -116,7 +117,7 @@ pub fn set_language(app: AppHandle, state: State<ConfigState>, language: Languag
 pub fn set_hover_delay(app: AppHandle, state: State<ConfigState>, delay_ms: u32) -> Result<Config, String> {
     let mut next = state.get();
     next.hover_delay_ms = delay_ms.min(MAX_HOVER_DELAY_MS);
-    save(&app, &next)?;
+    save(&next)?;
     state.replace(next.clone());
     emit_changed(&app, &next);
     Ok(next)
