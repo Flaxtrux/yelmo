@@ -54,16 +54,18 @@
     gap: 16px;
     width: 100%;
     height: 100%;
-    padding: 0 8px;
+    padding: 0 16px;
     border: 16px solid transparent;
     border-image: var(--notch) 8 fill / 16px stretch;
     image-rendering: pixelated;
+    font-size: 24px;
   }
 
   .test {
     margin: 0;
     font-weight: 700;
     line-height: 1;
+    white-space: nowrap;
   }
 
   nav {
@@ -73,8 +75,8 @@
 
   button {
     box-sizing: border-box;
-    height: 48px;
-    padding: 0 4px;
+    height: 64px;
+    padding: 0 8px;
     border: 16px solid transparent;
     border-image: var(--button) 8 fill / 16px stretch;
     image-rendering: pixelated;

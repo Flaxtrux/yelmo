@@ -370,8 +370,6 @@ def panel(fill, name, notch=False):
     d.rounded_rectangle((1, top + 1, 22, 22), 3, fill=GOLD)
     d.rounded_rectangle((3, top + 3, 20, 20), 2, fill=INK)
     d.rectangle((4, 0 if notch else 4, 19, 19), fill=rgb(fill))
-    for x, y in ((2, 21), (21, 21)) + (() if notch else ((2, 2), (21, 2))):
-        d.point((x, y), fill=LIGHT)
     im.save(OUT / f"interfaz/{name}.png")
 
 panel("2b2e47", "notch", notch=True)
