@@ -20,10 +20,9 @@ fn main() {
                 if let Err(error) = place_initial(&window) {
                     eprintln!("No se pudo colocar el notch: {error}");
                 }
-                if let Err(error) = platform::prepare_notch(&window) {
-                    eprintln!("No se pudo preparar el notch: {error}");
+                if let Err(error) = platform::show_notch(&window) {
+                    eprintln!("No se pudo mostrar el notch: {error}");
                 }
-                let _ = window.show();
             }
             tray::setup(app)?;
             Ok(())
