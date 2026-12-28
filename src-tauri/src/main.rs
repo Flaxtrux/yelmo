@@ -2,15 +2,25 @@
 
 mod agents;
 mod config;
+mod controls;
 mod locales;
+mod music;
 mod notch;
 mod platform;
 mod theme;
 mod tray;
 
 use agents::{agent_states, list_agents};
-use config::{ConfigState, get_config, set_agent_enabled, set_agents_enabled, set_hover_delay, set_language, set_theme};
-use notch::{NotchState, notch_hover, place_initial};
+use config::{
+    ConfigState, get_config, set_agent_enabled, set_agents_enabled, set_hover_delay,
+    set_language, set_module_enabled, set_module_order, set_theme,
+};
+use controls::{
+    get_quick_controls, mixer_sessions, set_app_muted, set_app_volume, set_master_muted,
+    set_master_volume, set_monitor_brightness, toggle_focus_session,
+};
+use music::{music_control, music_state};
+use notch::{NotchState, notch_hover, notch_resize, place_initial};
 use tauri::{Manager, WindowEvent};
 use theme::{ThemeRegistry, list_themes, theme_asset};
 
@@ -34,6 +44,7 @@ fn main() {
                 let state = app.state::<ConfigState>();
                 let config = state.get();
                 crate::agents::sync(app.handle(), &config.agents);
+                music::start(app.handle(), config.modules.is_enabled("music"));
             }
             app.manage(NotchState::default());
             for window_config in app.config().app.windows.iter() {
@@ -65,11 +76,24 @@ fn main() {
             set_theme,
             set_agent_enabled,
             set_agents_enabled,
+            set_module_enabled,
+            set_module_order,
             list_themes,
             theme_asset,
             list_agents,
             agent_states,
-            notch_hover
+            notch_hover,
+            notch_resize,
+            music_state,
+            music_control,
+            get_quick_controls,
+            set_master_volume,
+            set_master_muted,
+            set_monitor_brightness,
+            toggle_focus_session,
+            mixer_sessions,
+            set_app_volume,
+            set_app_muted
         ])
         .run(tauri::generate_context!())
         .expect("error al iniciar Yelmo");

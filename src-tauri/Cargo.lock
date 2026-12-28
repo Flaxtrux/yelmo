@@ -3861,8 +3861,9 @@ dependencies = [
 
 [[package]]
 name = "yelmo"
-version = "0.1.5"
+version = "0.1.12"
 dependencies = [
+ "base64 0.23.1",
  "serde",
  "serde_json",
  "tauri",

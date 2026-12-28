@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -7,6 +8,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 pub const DEFAULT_HOVER_DELAY_MS: u32 = 300;
 pub const MAX_HOVER_DELAY_MS: u32 = 2000;
 pub const DEFAULT_THEME: &str = "caballero";
+pub const MODULE_IDS: [&str; 3] = ["music", "quick-controls", "mixer"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -62,6 +64,59 @@ impl AgentsConfig {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ModulesConfig {
+    #[serde(default)]
+    pub enabled: BTreeMap<String, bool>,
+    #[serde(default)]
+    pub order: Vec<String>,
+}
+
+impl Default for ModulesConfig {
+    fn default() -> Self {
+        Self {
+            enabled: MODULE_IDS
+                .iter()
+                .map(|id| (id.to_string(), true))
+                .collect(),
+            order: MODULE_IDS.iter().map(|id| id.to_string()).collect(),
+        }
+    }
+}
+
+impl ModulesConfig {
+    pub fn sanitize(&mut self) {
+        for id in MODULE_IDS {
+            self.enabled.entry(id.to_string()).or_insert(true);
+        }
+        self.enabled
+            .retain(|id, _| MODULE_IDS.contains(&id.as_str()));
+        let mut order = Vec::new();
+        for id in self.order.drain(..) {
+            if MODULE_IDS.contains(&id.as_str()) && !order.contains(&id) {
+                order.push(id);
+            }
+        }
+        for id in MODULE_IDS {
+            if !order.iter().any(|entry| entry == id) {
+                order.push(id.to_string());
+            }
+        }
+        self.order = order;
+    }
+
+    pub fn is_enabled(&self, id: &str) -> bool {
+        self.enabled.get(id).copied().unwrap_or(false)
+    }
+
+    pub fn set_enabled(&mut self, id: &str, enabled: bool) {
+        if MODULE_IDS.contains(&id) {
+            self.enabled.insert(id.to_string(), enabled);
+        }
+    }
+}
+
 fn default_theme() -> String {
     DEFAULT_THEME.to_string()
 }
@@ -76,6 +131,8 @@ pub struct Config {
     pub theme: String,
     #[serde(default)]
     pub agents: AgentsConfig,
+    #[serde(default)]
+    pub modules: ModulesConfig,
 }
 
 impl Default for Config {
@@ -85,6 +142,7 @@ impl Default for Config {
             hover_delay_ms: DEFAULT_HOVER_DELAY_MS,
             theme: default_theme(),
             agents: AgentsConfig::default(),
+            modules: ModulesConfig::default(),
         }
     }
 }
@@ -140,6 +198,7 @@ pub fn load() -> Config {
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default();
     config.hover_delay_ms = config.hover_delay_ms.min(MAX_HOVER_DELAY_MS);
+    config.modules.sanitize();
     config
 }
 
@@ -235,4 +294,98 @@ pub fn set_agent_enabled(
     crate::agents::sync(&app, &next.agents);
     emit_changed(&app, &next);
     Ok(next)
+}
+
+#[tauri::command]
+pub fn set_module_enabled(
+    app: AppHandle,
+    state: State<ConfigState>,
+    module: String,
+    enabled: bool,
+) -> Result<Config, String> {
+    if !MODULE_IDS.contains(&module.as_str()) {
+        return Err(format!("módulo desconocido: {module}"));
+    }
+    let mut next = state.get();
+    next.modules.set_enabled(&module, enabled);
+    save(&next)?;
+    state.replace(next.clone());
+    if module == "music" {
+        crate::music::sync(&app, enabled);
+    }
+    emit_changed(&app, &next);
+    Ok(next)
+}
+
+#[tauri::command]
+pub fn set_module_order(
+    app: AppHandle,
+    state: State<ConfigState>,
+    order: Vec<String>,
+) -> Result<Config, String> {
+    let mut next = state.get();
+    next.modules.order = order;
+    next.modules.sanitize();
+    save(&next)?;
+    state.replace(next.clone());
+    emit_changed(&app, &next);
+    Ok(next)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn modules_por_defecto_activos_y_en_orden() {
+        let modules = ModulesConfig::default();
+        for id in MODULE_IDS {
+            assert!(modules.is_enabled(id));
+        }
+        assert_eq!(modules.order, MODULE_IDS);
+    }
+
+    #[test]
+    fn sanea_orden_y_activos() {
+        let mut modules = ModulesConfig {
+            enabled: BTreeMap::from([
+                ("mixer".to_string(), false),
+                ("desconocido".to_string(), true),
+            ]),
+            order: vec![
+                "mixer".to_string(),
+                "music".to_string(),
+                "mixer".to_string(),
+                "otro".to_string(),
+            ],
+        };
+        modules.sanitize();
+        assert_eq!(modules.order, vec!["mixer", "music", "quick-controls"]);
+        assert!(!modules.is_enabled("mixer"));
+        assert!(modules.is_enabled("music"));
+        assert!(modules.is_enabled("quick-controls"));
+        assert!(!modules.enabled.contains_key("desconocido"));
+    }
+
+    #[test]
+    fn desactiva_y_activa_modulo_conocido() {
+        let mut modules = ModulesConfig::default();
+        modules.set_enabled("music", false);
+        assert!(!modules.is_enabled("music"));
+        modules.set_enabled("desconocido", false);
+        assert_eq!(modules.order.len(), 3);
+        assert!(!modules.enabled.contains_key("desconocido"));
+    }
+
+    #[test]
+    fn carga_config_antigua_sin_modulos() {
+        let value: serde_json::Value = serde_json::from_str(
+            r#"{"language":"es","hoverDelayMs":300,"theme":"caballero"}"#,
+        )
+        .unwrap();
+        let mut config: Config = serde_json::from_value(value).unwrap();
+        config.modules.sanitize();
+        assert_eq!(config.modules.order, MODULE_IDS);
+        assert!(config.modules.is_enabled("music"));
+    }
 }

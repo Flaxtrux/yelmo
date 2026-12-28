@@ -6,7 +6,9 @@ use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, Monitor, PhysicalPosition, PhysicalSize, WebviewWindow};
 
 const CLOSED_ART: (u32, u32) = (40, 40);
-const OPEN_ART: (u32, u32) = (160, 40);
+const OPEN_ART: (u32, u32) = (200, 122);
+const MIN_ART: u32 = 40;
+const MAX_ART: u32 = 400;
 const CLOSE_ANIMATION_MS: u64 = 120;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -29,6 +31,8 @@ struct KnightEvent {
 
 pub struct NotchState {
     phase: Mutex<Phase>,
+    closed_art: Mutex<(u32, u32)>,
+    open_art: Mutex<(u32, u32)>,
     paused: AtomicBool,
     generation: AtomicU64,
 }
@@ -37,6 +41,8 @@ impl Default for NotchState {
     fn default() -> Self {
         Self {
             phase: Mutex::new(Phase::Closed),
+            closed_art: Mutex::new(CLOSED_ART),
+            open_art: Mutex::new(OPEN_ART),
             paused: AtomicBool::new(false),
             generation: AtomicU64::new(0),
         }
@@ -46,6 +52,30 @@ impl Default for NotchState {
 impl NotchState {
     fn lock_phase(&self) -> std::sync::MutexGuard<'_, Phase> {
         self.phase.lock().unwrap_or_else(|error| error.into_inner())
+    }
+
+    fn closed_art(&self) -> (u32, u32) {
+        *self
+            .closed_art
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+    }
+
+    fn open_art(&self) -> (u32, u32) {
+        *self.open_art.lock().unwrap_or_else(|error| error.into_inner())
+    }
+
+    fn set_art(&self, width: u32, height: u32, open: bool) {
+        let width = width.clamp(MIN_ART, MAX_ART);
+        let height = height.clamp(MIN_ART, MAX_ART);
+        if open {
+            *self.open_art.lock().unwrap_or_else(|error| error.into_inner()) = (width, height);
+        } else {
+            *self
+                .closed_art
+                .lock()
+                .unwrap_or_else(|error| error.into_inner()) = (width, height);
+        }
     }
 
     fn next_generation(&self) -> u64 {
@@ -148,10 +178,11 @@ fn hover_enter(app: &AppHandle) {
 fn open_now(app: &AppHandle) {
     let state = app.state::<NotchState>();
     *state.lock_phase() = Phase::Open;
+    let art = state.open_art();
     if let Some(window) = app.get_webview_window("main") {
         let monitor = monitor_at_cursor(&window).or_else(|| fallback_monitor(&window));
         if let Some(monitor) = monitor {
-            let _ = place(&window, &monitor, OPEN_ART);
+            let _ = place(&window, &monitor, art);
         }
     }
     emit_phase(app, Phase::Open);
@@ -207,15 +238,48 @@ fn start_closing(app: &AppHandle, state: &NotchState) {
 }
 
 fn close_now(app: &AppHandle) {
+    let state = app.state::<NotchState>();
+    let art = state.closed_art();
     if let Some(window) = app.get_webview_window("main") {
         let monitor = fallback_monitor(&window).or_else(|| monitor_at_cursor(&window));
         if let Some(monitor) = monitor {
-            let _ = place(&window, &monitor, CLOSED_ART);
+            let _ = place(&window, &monitor, art);
         }
     }
-    let state = app.state::<NotchState>();
     *state.lock_phase() = Phase::Closed;
     emit_phase(app, Phase::Closed);
+}
+
+#[tauri::command]
+pub fn notch_resize(app: AppHandle, width: u32, height: u32, open: bool) {
+    let state = app.state::<NotchState>();
+    state.set_art(width, height, open);
+    let schedule = {
+        let phase = *state.lock_phase();
+        match (open, phase) {
+            (true, Phase::Open | Phase::Closing) => true,
+            (false, Phase::Closed) => true,
+            _ => false,
+        }
+    };
+    if !schedule {
+        return;
+    }
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let state = handle.state::<NotchState>();
+        let phase = *state.lock_phase();
+        let art = match phase {
+            Phase::Closed => state.closed_art(),
+            Phase::Open | Phase::Closing => state.open_art(),
+        };
+        if let Some(window) = handle.get_webview_window("main") {
+            let monitor = fallback_monitor(&window).or_else(|| monitor_at_cursor(&window));
+            if let Some(monitor) = monitor {
+                let _ = place(&window, &monitor, art);
+            }
+        }
+    });
 }
 
 pub fn is_paused(app: &AppHandle) -> bool {
