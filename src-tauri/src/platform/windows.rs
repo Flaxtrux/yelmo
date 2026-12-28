@@ -352,13 +352,7 @@ fn focus_state() -> (bool, bool) {
         Ok(value) => value,
         Err(_) => return (false, false),
     };
-    if active {
-        return (false, true);
-    }
-    let controllable = manager
-        .DeactivateFocus()
-        .map(|_| ())
-        .is_ok();
+    let controllable = !active && manager.DeactivateFocus().is_ok();
     (controllable, active)
 }
 
