@@ -205,6 +205,9 @@ fn backup_original(path: &Path) {
     if path.exists() {
         let _ = fs::copy(path, backup_path(path));
     } else {
+        if let Some(parent) = path.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
         let _ = fs::write(marker_path(path), b"");
     }
 }
