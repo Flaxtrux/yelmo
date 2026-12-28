@@ -20,6 +20,7 @@ fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 // ---------- eventos crudos (los escribe el gancho) ----------
 
 #[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
 #[allow(dead_code)]
 pub struct RawEvent {
     pub agent: String,
@@ -554,12 +555,13 @@ mod tests {
     #[test]
     fn parsea_evento_crudo() {
         let event: RawEvent = serde_json::from_str(
-            r#"{"agent":"codex","event":"Stop","session_id":"s1","cwd":"/tmp"}"#,
+            r#"{"agent":"codex","event":"Stop","sessionId":"s1","cwd":"/tmp"}"#,
         )
         .unwrap();
         assert_eq!(event.agent, "codex");
         assert_eq!(event.session_id, "s1");
         assert_eq!(event.event, "Stop");
+        assert_eq!(event.cwd, "/tmp");
     }
 
     #[test]

@@ -36,6 +36,9 @@ fn main() {
                 crate::agents::sync(app.handle(), &config.agents);
             }
             app.manage(NotchState::default());
+            for window_config in app.config().app.windows.iter() {
+                tauri::WebviewWindowBuilder::from_config(app.handle(), window_config)?.build()?;
+            }
             if let Some(window) = app.get_webview_window("main") {
                 if let Err(error) = place_initial(&window) {
                     eprintln!("No se pudo colocar el notch: {error}");
