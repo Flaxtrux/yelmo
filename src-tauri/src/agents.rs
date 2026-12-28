@@ -443,7 +443,7 @@ pub fn sync(app: &AppHandle, agents: &crate::config::AgentsConfig) {
                     set_active(id, true);
                 }
             }
-        } else if active_agents().contains(id) {
+        } else if active_agents().contains(id) || managed_files(id).iter().any(|path| path.exists()) {
             teardown_agent(id);
             set_active(id, false);
         }
