@@ -10,7 +10,7 @@ Download the installer from the latest GitHub Release and run it. The current bu
 
 ## Status
 
-Phase 2: hover-open notch with configurable delay, tray icon, settings window (language, theme, open delay), knight animations and a theme system that switches frames, palette, font and interface without restarting. Modules are built phase by phase.
+Phase 2: hover-open notch with configurable delay, tray icon, settings window (language, theme, open delay), knight animations and a theme system that switches frames, palette, font and interface without restarting. Phase 3 core: AI agent integration is off by default; in Settings there is a general switch and one per agent (OpenCode, Claude Code, Codex CLI). Activating an agent adds its hook configuration (for example `%USERPROFILE%\.claude\settings.json` or `%USERPROFILE%\.codex\hooks.json`) and a hook script; events reach Yelmo through event files in `%APPDATA%\Yelmo\agent-events\`, and the notch shows a pixel icon with the worst agent state.
 
 ## Privacy
 

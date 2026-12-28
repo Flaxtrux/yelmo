@@ -19,6 +19,49 @@ fn default_hover_delay() -> u32 {
     DEFAULT_HOVER_DELAY_MS
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentsConfig {
+    pub enabled: bool,
+    pub open_code: bool,
+    pub claude_code: bool,
+    pub codex: bool,
+}
+
+impl Default for AgentsConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            open_code: false,
+            claude_code: false,
+            codex: false,
+        }
+    }
+}
+
+impl AgentsConfig {
+    pub fn is_enabled(&self, agent: &str) -> bool {
+        if !self.enabled {
+            return false;
+        }
+        match agent {
+            "opencode" => self.open_code,
+            "claude-code" => self.claude_code,
+            "codex" => self.codex,
+            _ => false,
+        }
+    }
+
+    pub fn set(&mut self, agent: &str, enabled: bool) {
+        match agent {
+            "opencode" => self.open_code = enabled,
+            "claude-code" => self.claude_code = enabled,
+            "codex" => self.codex = enabled,
+            _ => {}
+        }
+    }
+}
+
 fn default_theme() -> String {
     DEFAULT_THEME.to_string()
 }
@@ -31,6 +74,8 @@ pub struct Config {
     pub hover_delay_ms: u32,
     #[serde(default = "default_theme")]
     pub theme: String,
+    #[serde(default)]
+    pub agents: AgentsConfig,
 }
 
 impl Default for Config {
@@ -39,6 +84,7 @@ impl Default for Config {
             language: Language::En,
             hover_delay_ms: DEFAULT_HOVER_DELAY_MS,
             theme: default_theme(),
+            agents: AgentsConfig::default(),
         }
     }
 }
@@ -153,6 +199,40 @@ pub fn set_theme(
     next.theme = theme;
     save(&next)?;
     state.replace(next.clone());
+    emit_changed(&app, &next);
+    Ok(next)
+}
+
+#[tauri::command]
+pub fn set_agents_enabled(
+    app: AppHandle,
+    state: State<ConfigState>,
+    enabled: bool,
+) -> Result<Config, String> {
+    let mut next = state.get();
+    next.agents.enabled = enabled;
+    save(&next)?;
+    state.replace(next.clone());
+    crate::agents::sync(&app, &next.agents);
+    emit_changed(&app, &next);
+    Ok(next)
+}
+
+#[tauri::command]
+pub fn set_agent_enabled(
+    app: AppHandle,
+    state: State<ConfigState>,
+    agent: String,
+    enabled: bool,
+) -> Result<Config, String> {
+    let mut next = state.get();
+    if !crate::agents::is_known_agent(&agent) {
+        return Err(format!("agente desconocido: {agent}"));
+    }
+    next.agents.set(&agent, enabled);
+    save(&next)?;
+    state.replace(next.clone());
+    crate::agents::sync(&app, &next.agents);
     emit_changed(&app, &next);
     Ok(next)
 }

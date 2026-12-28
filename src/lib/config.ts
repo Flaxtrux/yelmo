@@ -6,6 +6,14 @@ export interface Config {
   language: Language;
   hoverDelayMs: number;
   theme: string;
+  agents: AgentsConfig;
+}
+
+export interface AgentsConfig {
+  enabled: boolean;
+  openCode: boolean;
+  claudeCode: boolean;
+  codex: boolean;
 }
 
 export function getConfig(): Promise<Config> {

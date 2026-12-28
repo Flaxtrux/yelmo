@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod agents;
 mod config;
 mod locales;
 mod notch;
@@ -7,7 +8,8 @@ mod platform;
 mod theme;
 mod tray;
 
-use config::{ConfigState, get_config, set_hover_delay, set_language, set_theme};
+use agents::{agent_states, list_agents};
+use config::{ConfigState, get_config, set_agent_enabled, set_agents_enabled, set_hover_delay, set_language, set_theme};
 use notch::{NotchState, notch_hover, place_initial};
 use tauri::{Manager, WindowEvent};
 use theme::{ThemeRegistry, list_themes, theme_asset};
@@ -27,6 +29,12 @@ fn main() {
                 }
             }
             app.manage(themes);
+            agents::start_monitor(app.handle());
+            {
+                let state = app.state::<ConfigState>();
+                let config = state.get();
+                crate::agents::sync(app.handle(), &config.agents);
+            }
             app.manage(NotchState::default());
             if let Some(window) = app.get_webview_window("main") {
                 if let Err(error) = place_initial(&window) {
@@ -52,8 +60,12 @@ fn main() {
             set_language,
             set_hover_delay,
             set_theme,
+            set_agent_enabled,
+            set_agents_enabled,
             list_themes,
             theme_asset,
+            list_agents,
+            agent_states,
             notch_hover
         ])
         .run(tauri::generate_context!())

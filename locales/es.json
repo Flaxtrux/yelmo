@@ -22,5 +22,12 @@
     "pause": "Pausar",
     "resume": "Reanudar",
     "quit": "Salir"
+  },
+  "agents": {
+    "enabled": "Activado",
+    "general": "Agentes de IA",
+    "opencode": "OpenCode",
+    "claudeCode": "Claude Code",
+    "codex": "Codex CLI"
   }
 }

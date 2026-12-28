@@ -31,7 +31,7 @@
         "label": "settings",
         "title": "Yelmo",
         "width": 512,
-        "height": 384,
+        "height": 640,
         "resizable": false,
         "maximizable": false,
         "minimizable": false,

@@ -12,13 +12,26 @@
   import { translate } from './lib/i18n';
   import { themeDisplayName, type Theme } from './lib/theme';
   import { applyTheme, loadThemes, themeState } from './lib/theme.svelte';
+  import {
+    agentState,
+    agentLabel,
+    loadAgents,
+    setAgentEnabled,
+    setAgentsEnabled,
+    subscribeAgents,
+  } from './lib/agents.svelte';
 
   const languages: Language[] = ['en', 'es'];
   const MIN_DELAY = 0;
   const MAX_DELAY = 2000;
   const STEP = 50;
 
-  let config = $state<Config>({ language: 'en', hoverDelayMs: 300, theme: 'caballero' });
+  let config = $state<Config>({
+    language: 'en',
+    hoverDelayMs: 300,
+    theme: 'caballero',
+    agents: { enabled: false, openCode: false, claudeCode: false, codex: false },
+  });
   let delay = $state(300);
   const theme = $derived(themeState.current);
   const themeStyle = $derived(
@@ -43,6 +56,14 @@
 
   async function chooseTheme(id: string) {
     apply(await setTheme(id));
+  }
+
+  async function chooseAgentsEnabled(enabled: boolean) {
+    apply(await setAgentsEnabled(enabled));
+  }
+
+  async function chooseAgent(id: string, enabled: boolean) {
+    apply(await setAgentEnabled(id, enabled));
   }
 
   function name(entry: Theme): string {
@@ -72,11 +93,20 @@
         return;
       }
       unlisteners.push(off);
+      const offAgents = await subscribeAgents();
+      if (disposed) {
+        offAgents();
+        return;
+      }
+      unlisteners.push(offAgents);
       const [loaded] = await Promise.all([
         getConfig(),
         loadThemes().catch((error) => {
           console.error('No se pudieron cargar los temas', error);
           return [];
+        }),
+        loadAgents().catch((error) => {
+          console.error('No se pudieron cargar los agentes', error);
         }),
       ]);
       if (!disposed) {
@@ -124,6 +154,32 @@
         {/each}
       </div>
     </div>
+    <div class="row">
+      <span class="label" id="agents-general-label">{t('agents.general')}</span>
+      <div class="choices">
+        <button
+          type="button"
+          aria-pressed={config.agents.enabled}
+          onclick={() => chooseAgentsEnabled(!config.agents.enabled)}
+        >
+          {t('agents.enabled')}
+        </button>
+      </div>
+    </div>
+    {#each agentState.agents as entry (entry.id)}
+      <div class="row">
+        <span class="label">{agentLabel(entry.id, config.language)}</span>
+        <div class="choices">
+          <button
+            type="button"
+            aria-pressed={entry.enabled}
+            onclick={() => chooseAgent(entry.id, !entry.enabled)}
+          >
+            {t('agents.enabled')}
+          </button>
+        </div>
+      </div>
+    {/each}
     <div class="row">
       <label class="label" for="hover-delay">{t('settings.hoverDelay')}</label>
       <div class="delay">

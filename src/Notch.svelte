@@ -5,8 +5,10 @@
   import { getConfig, type Config, type Language } from './lib/config';
   import { translate } from './lib/i18n';
   import Knight from './lib/Knight.svelte';
+  import AgentIcon from './lib/AgentIcon.svelte';
   import type { Mood } from './lib/theme';
   import { applyTheme, themeState } from './lib/theme.svelte';
+  import { loadAgents, subscribeAgents } from './lib/agents.svelte';
 
   type Phase = 'closed' | 'open' | 'closing';
 
@@ -43,10 +45,19 @@
         return;
       }
       unlisteners.push(...offs);
+      const offAgents = await subscribeAgents();
+      if (disposed) {
+        offAgents();
+        return;
+      }
+      unlisteners.push(offAgents);
       const config = await getConfig();
       if (disposed) return;
       language = config.language;
       useTheme(config.theme);
+      await loadAgents().catch((error) => {
+        console.error('No se pudieron cargar los agentes', error);
+      });
     }
 
     void subscribe();
@@ -79,6 +90,9 @@
       <div class="copy">
         <p class="title">{t('notch.ready')}</p>
         <p class="hint">{t('notch.hint')}</p>
+      </div>
+      <div class="agent">
+        <AgentIcon />
       </div>
     </main>
   {/if}
@@ -123,6 +137,12 @@
     flex-direction: column;
     gap: calc(2 * var(--u));
     min-width: 0;
+  }
+
+  .agent {
+    flex: none;
+    width: calc(16 * var(--u));
+    height: calc(16 * var(--u));
   }
 
   .title {
