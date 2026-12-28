@@ -344,10 +344,22 @@ fn focus_state() -> (bool, bool) {
     if !FocusSessionManager::IsSupported().unwrap_or(false) {
         return (false, false);
     }
-    let active = FocusSessionManager::GetDefault()
-        .and_then(|manager| manager.IsFocusActive())
-        .unwrap_or(false);
-    (true, active)
+    let manager = match FocusSessionManager::GetDefault() {
+        Ok(manager) => manager,
+        Err(_) => return (false, false),
+    };
+    let active = match manager.IsFocusActive() {
+        Ok(value) => value,
+        Err(_) => return (false, false),
+    };
+    if active {
+        return (false, true);
+    }
+    let controllable = manager
+        .DeactivateFocus()
+        .map(|_| ())
+        .is_ok();
+    (controllable, active)
 }
 
 pub fn quick_controls() -> QuickControls {
