@@ -183,26 +183,8 @@ fn opencode_plugin_path() -> Option<PathBuf> {
 
 fn managed_files(agent: &str) -> Vec<PathBuf> {
     match agent {
-        "claude-code" => {
-            let mut files = Vec::new();
-            if let Some(path) = claude_settings_path() {
-                files.push(path);
-            }
-            if let Some(path) = hook_script_path() {
-                files.push(path);
-            }
-            files
-        }
-        "codex" => {
-            let mut files = Vec::new();
-            if let Some(path) = codex_hooks_path() {
-                files.push(path);
-            }
-            if let Some(path) = hook_script_path() {
-                files.push(path);
-            }
-            files
-        }
+        "claude-code" => claude_settings_path().into_iter().collect(),
+        "codex" => codex_hooks_path().into_iter().collect(),
         "opencode" => opencode_plugin_path().into_iter().collect(),
         _ => Vec::new(),
     }
@@ -471,8 +453,8 @@ pub fn sync(app: &AppHandle, agents: &crate::config::AgentsConfig) {
                 }
             }
         } else if active_agents().contains(id) || managed_files(id).iter().any(|path| path.exists()) {
-            teardown_agent(id);
             set_active(id, false);
+            teardown_agent(id);
         }
     }
     let center = app.state::<AgentCenter>().inner();
