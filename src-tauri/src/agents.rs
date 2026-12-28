@@ -364,12 +364,28 @@ fn write_hook_script() -> Result<(), String> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|error| format!("no se pudo crear el directorio de gancho: {error}"))?;
     }
+    if let Some(dir) = app_dir() {
+        let _ = std::fs::write(dir.join("debug-write-hook.log"), format!("write_hook_script called path={} exists={}\n", path.display(), path.exists()));
+    }
     let source = if cfg!(windows) {
         powershell_script()
     } else {
         bash_script()
     };
-    fs::write(&path, source).map_err(|error| format!("no se pudo escribir el script de gancho: {error}"))
+    match fs::write(&path, source) {
+        Ok(_) => {
+            if let Some(dir) = app_dir() {
+                let _ = std::fs::write(dir.join("debug-write-hook.log"), format!("write ok path={}\n", path.display()));
+            }
+            Ok(())
+        }
+        Err(error) => {
+            if let Some(dir) = app_dir() {
+                let _ = std::fs::write(dir.join("debug-write-hook.log"), format!("write error path={} error={}\n", path.display(), error));
+            }
+            Err(format!("no se pudo escribir el script de gancho: {error}"))
+        }
+    }
 }
 
 // ---------- setup / teardown ----------
