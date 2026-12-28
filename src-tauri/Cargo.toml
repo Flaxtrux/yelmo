@@ -1,6 +1,6 @@
 [package]
 name = "yelmo"
-version = "0.1.9"
+version = "0.1.10"
 description = "Notch pixel art para el escritorio"
 edition = "2024"
 license = "MIT"

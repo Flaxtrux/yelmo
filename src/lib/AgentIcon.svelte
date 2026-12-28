@@ -17,10 +17,15 @@
       index % 16,
     ]),
     working: Array.from({ length: 16 }, (_, index) => [index, index]),
-    waiting_permission: Array.from({ length: 32 }, (_, index) => [
-      index < 16 ? index : 8,
-      index < 16 ? 8 : index - 16,
-    ]),
+    waiting_permission: Array.from({ length: 16 }, (_, index) => index).flatMap(
+      (i): Array<[number, number]> => {
+        const cells: Array<[number, number]> = [];
+        if (i >= 2 && i <= 13) {
+          cells.push([7, i], [8, i], [i, 7], [i, 8]);
+        }
+        return cells;
+      },
+    ),
     finished: [
       [0, 0],
       [1, 1],

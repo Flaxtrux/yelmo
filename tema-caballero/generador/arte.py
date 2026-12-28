@@ -256,9 +256,9 @@ def helmet(ox, oy, closed=False, plume=0):
 def head():
     im, d = part()
     d.rectangle((12, 8, 19, 15), fill=rgb("e8b48c"))
-    d.rectangle((12, 7, 19, 9), fill=rgb("6b4632"))
-    d.point((15, 12), fill=INK)
-    d.point((18, 12), fill=INK)
+    d.rectangle((12, 7, 19, 9), fill=rgb("f0c95c"))
+    d.point((15, 12), fill=rgb("5c3a21"))
+    d.point((18, 12), fill=rgb("5c3a21"))
     return outline(im)
 
 def body(dy=0, legs=0):
@@ -354,7 +354,7 @@ PALETTE = {
     "ink": "22303c", "surface": "2f4858", "panel": "3d5a6c", "muted": "5b7a8c",
     "steel": "9aa3b5", "light": "dfe4ee", "accent": "ff6b6b", "red": "ff6b6b",
     "redDark": "8a2a40", "boot": "4a3530", "blade": "eef3fa", "skin": "e8b48c",
-    "hair": "6b4632", "stone": "6d6866", "glow": "ffd86b",
+    "hair": "f0c95c", "eye": "5c3a21", "stone": "6d6866", "glow": "ffd86b",
 }
 INTERFACE = {
     "notch": "interfaz/notch.png", "panel": "interfaz/panel.png",
