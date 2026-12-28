@@ -4,7 +4,21 @@
   },
   "notch": {
     "ready": "Listo",
-    "hint": "Ajustes en la bandeja"
+    "hint": "Ajustes en la bandeja",
+    "musicNone": "Sin música",
+    "previous": "Anterior",
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "next": "Siguiente",
+    "volume": "Volumen",
+    "mute": "Silenciar",
+    "unmute": "Quitar silencio",
+    "noOutput": "Sin salida",
+    "brightness": "Brillo",
+    "brightnessNone": "Sin brillo",
+    "focus": "Concentración",
+    "focusNone": "No disponible",
+    "mixerNone": "Sin apps"
   },
   "language": {
     "en": "English",
@@ -16,6 +30,16 @@
     "theme": "Tema",
     "hoverDelay": "Retardo al abrir",
     "milliseconds": "{value} ms"
+  },
+  "modules": {
+    "title": "Módulos",
+    "music": "Música",
+    "quickControls": "Controles",
+    "mixer": "Mezclador",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "enabled": "Activado",
+    "disabled": "Desactivado"
   },
   "tray": {
     "settings": "Ajustes",

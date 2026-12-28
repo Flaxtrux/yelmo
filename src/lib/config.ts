@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { MODULE_IDS, type ModuleId } from './modules';
 
 export type Language = 'en' | 'es';
 
@@ -7,6 +8,7 @@ export interface Config {
   hoverDelayMs: number;
   theme: string;
   agents: AgentsConfig;
+  modules: ModulesConfig;
 }
 
 export interface AgentsConfig {
@@ -14,6 +16,18 @@ export interface AgentsConfig {
   openCode: boolean;
   claudeCode: boolean;
   codex: boolean;
+}
+
+export interface ModulesConfig {
+  enabled: Record<ModuleId, boolean>;
+  order: ModuleId[];
+}
+
+export function defaultModules(): ModulesConfig {
+  return {
+    enabled: { music: true, 'quick-controls': true, mixer: true },
+    order: [...MODULE_IDS],
+  };
 }
 
 export function getConfig(): Promise<Config> {
@@ -30,4 +44,12 @@ export function setHoverDelay(delayMs: number): Promise<Config> {
 
 export function setTheme(theme: string): Promise<Config> {
   return invoke<Config>('set_theme', { theme });
+}
+
+export function setModuleEnabled(module: ModuleId, enabled: boolean): Promise<Config> {
+  return invoke<Config>('set_module_enabled', { module, enabled });
+}
+
+export function setModuleOrder(order: ModuleId[]): Promise<Config> {
+  return invoke<Config>('set_module_order', { order });
 }

@@ -2,13 +2,17 @@
   import { onMount } from 'svelte';
   import { listen, type UnlistenFn } from '@tauri-apps/api/event';
   import {
+    defaultModules,
     getConfig,
     setHoverDelay,
     setLanguage,
+    setModuleEnabled,
+    setModuleOrder,
     setTheme,
     type Config,
     type Language,
   } from './lib/config';
+  import { MODULE_LABEL_KEYS, moveModule, type ModuleId } from './lib/modules';
   import { translate } from './lib/i18n';
   import { themeDisplayName, type Theme } from './lib/theme';
   import { applyTheme, loadThemes, themeState } from './lib/theme.svelte';
@@ -20,6 +24,7 @@
     setAgentsEnabled,
     subscribeAgents,
   } from './lib/agents.svelte';
+  import Icon from './lib/Icon.svelte';
 
   const languages: Language[] = ['en', 'es'];
   const MIN_DELAY = 0;
@@ -31,6 +36,7 @@
     hoverDelayMs: 300,
     theme: 'caballero',
     agents: { enabled: false, openCode: false, claudeCode: false, codex: false },
+    modules: defaultModules(),
   });
   let delay = $state(300);
   const theme = $derived(themeState.current);
@@ -56,6 +62,14 @@
 
   async function chooseTheme(id: string) {
     apply(await setTheme(id));
+  }
+
+  async function chooseModuleEnabled(id: ModuleId, enabled: boolean) {
+    apply(await setModuleEnabled(id, enabled));
+  }
+
+  async function reorder(id: ModuleId, delta: -1 | 1) {
+    apply(await setModuleOrder(moveModule(config.modules.order, id, delta)));
   }
 
   async function chooseAgentsEnabled(enabled: boolean) {
@@ -127,77 +141,114 @@
 
 <main class="settings" style={themeStyle}>
   <section class="panel">
-    <h1>{t('settings.title')}</h1>
-    <div class="row">
-      <span class="label" id="language-label">{t('settings.language')}</span>
-      <div class="choices" role="group" aria-labelledby="language-label">
-        {#each languages as code}
-          <button
-            type="button"
-            aria-pressed={config.language === code}
-            onclick={() => choose(code)}
-          >
-            {t(`language.${code}`)}
-          </button>
-        {/each}
-      </div>
-    </div>
-    <div class="row">
-      <span class="label" id="theme-label">{t('settings.theme')}</span>
-      <div class="choices" role="group" aria-labelledby="theme-label">
-        {#each themeState.available as entry (entry.id)}
-          <button
-            type="button"
-            aria-pressed={config.theme === entry.id}
-            onclick={() => chooseTheme(entry.id)}
-          >
-            {name(entry)}
-          </button>
-        {/each}
-      </div>
-    </div>
-    <div class="row">
-      <span class="label" id="agents-general-label">{t('agents.general')}</span>
-      <div class="choices">
-        <button
-          type="button"
-          aria-pressed={config.agents.enabled}
-          onclick={() => chooseAgentsEnabled(!config.agents.enabled)}
-        >
-          {t(config.agents.enabled ? 'agents.enabled' : 'agents.disabled')}
-        </button>
-      </div>
-    </div>
-    {#each agentState.agents as entry (entry.id)}
+    <div class="scroll">
+      <h1>{t('settings.title')}</h1>
       <div class="row">
-        <span class="label">{agentLabel(entry.id, config.language)}</span>
+        <span class="label" id="language-label">{t('settings.language')}</span>
+        <div class="choices" role="group" aria-labelledby="language-label">
+          {#each languages as code}
+            <button
+              type="button"
+              aria-pressed={config.language === code}
+              onclick={() => choose(code)}
+            >
+              {t(`language.${code}`)}
+            </button>
+          {/each}
+        </div>
+      </div>
+      <div class="row">
+        <span class="label" id="theme-label">{t('settings.theme')}</span>
+        <div class="choices" role="group" aria-labelledby="theme-label">
+          {#each themeState.available as entry (entry.id)}
+            <button
+              type="button"
+              aria-pressed={config.theme === entry.id}
+              onclick={() => chooseTheme(entry.id)}
+            >
+              {name(entry)}
+            </button>
+          {/each}
+        </div>
+      </div>
+      <h2>{t('modules.title')}</h2>
+      {#each config.modules.order as id, index (id)}
+        <div class="row">
+          <span class="label">{t(MODULE_LABEL_KEYS[id] ?? id)}</span>
+          <div class="module-actions">
+            <button
+              type="button"
+              class="arrow"
+              disabled={index === 0}
+              aria-label={t('modules.moveUp')}
+              title={t('modules.moveUp')}
+              onclick={() => reorder(id, -1)}
+            >
+              <span class="up"><Icon name="play" size={12} /></span>
+            </button>
+            <button
+              type="button"
+              class="arrow"
+              disabled={index === config.modules.order.length - 1}
+              aria-label={t('modules.moveDown')}
+              title={t('modules.moveDown')}
+              onclick={() => reorder(id, 1)}
+            >
+              <span class="down"><Icon name="play" size={12} /></span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={config.modules.enabled[id]}
+              onclick={() => chooseModuleEnabled(id, !config.modules.enabled[id])}
+            >
+              {t(config.modules.enabled[id] ? 'modules.enabled' : 'modules.disabled')}
+            </button>
+          </div>
+        </div>
+      {/each}
+      <div class="row">
+        <span class="label" id="agents-general-label">{t('agents.general')}</span>
         <div class="choices">
           <button
             type="button"
-            aria-pressed={entry.enabled}
-            onclick={() => chooseAgent(entry.id, !entry.enabled)}
+            aria-pressed={config.agents.enabled}
+            onclick={() => chooseAgentsEnabled(!config.agents.enabled)}
           >
-            {t(entry.enabled ? 'agents.enabled' : 'agents.disabled')}
+            {t(config.agents.enabled ? 'agents.enabled' : 'agents.disabled')}
           </button>
         </div>
       </div>
-    {/each}
-    <div class="row">
-      <label class="label" for="hover-delay">{t('settings.hoverDelay')}</label>
-      <div class="delay">
-        <input
-          id="hover-delay"
-          type="range"
-          min={MIN_DELAY}
-          max={MAX_DELAY}
-          step={STEP}
-          value={delay}
-          oninput={previewDelay}
-          onchange={commitDelay}
-        />
-        <output for="hover-delay">
-          {t('settings.milliseconds').replace('{value}', String(delay))}
-        </output>
+      {#each agentState.agents as entry (entry.id)}
+        <div class="row">
+          <span class="label">{agentLabel(entry.id, config.language)}</span>
+          <div class="choices">
+            <button
+              type="button"
+              aria-pressed={entry.enabled}
+              onclick={() => chooseAgent(entry.id, !entry.enabled)}
+            >
+              {t(entry.enabled ? 'agents.enabled' : 'agents.disabled')}
+            </button>
+          </div>
+        </div>
+      {/each}
+      <div class="row">
+        <label class="label" for="hover-delay">{t('settings.hoverDelay')}</label>
+        <div class="delay">
+          <input
+            id="hover-delay"
+            type="range"
+            min={MIN_DELAY}
+            max={MAX_DELAY}
+            step={STEP}
+            value={delay}
+            oninput={previewDelay}
+            onchange={commitDelay}
+          />
+          <output for="hover-delay">
+            {t('settings.milliseconds').replace('{value}', String(delay))}
+          </output>
+        </div>
       </div>
     </div>
   </section>
@@ -215,9 +266,6 @@
 
   .panel {
     box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
     width: 100%;
     height: 100%;
     padding: 16px 24px;
@@ -231,6 +279,25 @@
     image-rendering: pixelated;
   }
 
+  .scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    overflow-y: auto;
+    padding-right: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-muted, #646c82) transparent;
+  }
+
+  .scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .scroll::-webkit-scrollbar-thumb {
+    background: var(--color-muted, #646c82);
+  }
+
   h1 {
     margin: 0;
     font-size: 24px;
@@ -239,8 +306,17 @@
     color: var(--color-accent, #e3b04b);
   }
 
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-muted, #646c82);
+  }
+
   .row {
     display: flex;
+    flex: none;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
@@ -253,11 +329,16 @@
     white-space: nowrap;
   }
 
-  .choices {
+  .choices,
+  .module-actions {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: 8px;
+  }
+
+  .choices {
+    flex-wrap: wrap;
   }
 
   button {
@@ -285,6 +366,28 @@
   button:focus-visible {
     outline: 2px solid var(--color-accent, #e3b04b);
     outline-offset: 2px;
+  }
+
+  button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .arrow {
+    padding: 0;
+  }
+
+  .up,
+  .down {
+    display: inline-flex;
+  }
+
+  .up {
+    transform: rotate(-90deg);
+  }
+
+  .down {
+    transform: rotate(90deg);
   }
 
   .delay {

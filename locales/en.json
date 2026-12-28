@@ -4,7 +4,21 @@
   },
   "notch": {
     "ready": "Ready",
-    "hint": "Settings in the tray"
+    "hint": "Settings in the tray",
+    "musicNone": "No music",
+    "previous": "Previous",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next",
+    "volume": "Volume",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "noOutput": "No output",
+    "brightness": "Brightness",
+    "brightnessNone": "No brightness",
+    "focus": "Focus",
+    "focusNone": "Unavailable",
+    "mixerNone": "No apps"
   },
   "language": {
     "en": "English",
@@ -16,6 +30,16 @@
     "theme": "Theme",
     "hoverDelay": "Open delay",
     "milliseconds": "{value} ms"
+  },
+  "modules": {
+    "title": "Modules",
+    "music": "Music",
+    "quickControls": "Controls",
+    "mixer": "Mixer",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "enabled": "Enabled",
+    "disabled": "Disabled"
   },
   "tray": {
     "settings": "Settings",
