@@ -278,8 +278,26 @@ def limb(points, sword_to=None):
     im, d = part()
     if sword_to:
         hand = points[-1]
-        d.line((hand, sword_to), fill=BLADE, width=2)
-        d.line((hand[0] - 2, hand[1] - 1, hand[0] + 2, hand[1] + 1), fill=GOLD)
+        hx, hy = hand
+        tx, ty = sword_to
+        vx, vy = tx - hx, ty - hy
+        length = math.hypot(vx, vy)
+        ux, uy = vx / length, vy / length
+        nx, ny = -uy, ux
+
+        def pt(t, s):
+            return (hx + ux * t + nx * s, hy + uy * t + ny * s)
+
+        d.line((pt(-2.2, 0), pt(1.6, 0)), fill=BOOT, width=2)
+        px, py = pt(-2.6, 0)
+        d.rectangle((round(px) - 1, round(py) - 1, round(px) + 1, round(py) + 1), fill=GOLD)
+        d.line((pt(1.9, -2.8), pt(1.9, 2.8)), fill=GOLD, width=2)
+        base = 2.7
+        shoulder = base + (length - base) * 0.68
+        w = 1.4
+        d.polygon((pt(base, -w), pt(shoulder, -w * 0.8), pt(length, 0),
+                   pt(shoulder, w * 0.8), pt(base, w)), fill=BLADE)
+        d.line((pt(base + 0.5, 0), pt(length - 2.2, 0)), fill=SHADE)
     d.line(points, fill=STEEL, width=2)
     hx, hy = points[-1]
     d.rectangle((hx - 1, hy - 1, hx + 1, hy + 1), fill=SHADE)
@@ -301,9 +319,9 @@ def knight(dy=0, legs=0, arm=((20, 18), (23, 21)), sword=(29, 14), head_at=(10, 
 
 def stone(dx, spark):
     def draw(d):
-        d.rectangle((23 + dx, 18, 26 + dx, 20), fill=rgb("6d6866"), outline=INK)
+        d.rectangle((23 + dx, 20, 26 + dx, 22), fill=rgb("6d6866"), outline=INK)
         if spark:
-            for q in ((27, 16), (29, 18), (28, 21)):
+            for q in ((27, 19), (29, 21), (28, 24)):
                 d.point(q, fill=rgb("ffd86b"))
     return draw
 
