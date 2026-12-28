@@ -361,6 +361,9 @@ export const YelmoAgents = async (ctx) => ({
 
 fn write_hook_script() -> Result<(), String> {
     let path = hook_script_path().ok_or_else(|| "no hay carpeta de configuración".to_string())?;
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|error| format!("no se pudo crear el directorio de gancho: {error}"))?;
+    }
     let source = if cfg!(windows) {
         powershell_script()
     } else {
