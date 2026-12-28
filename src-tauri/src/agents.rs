@@ -431,7 +431,7 @@ pub fn sync(app: &AppHandle, agents: &crate::config::AgentsConfig) {
             teardown_agent(id);
         }
     }
-    let center = app.state::<AgentCenter>().inner();
+    let center = app.state::<Arc<AgentCenter>>();
     let mut enabled = HashSet::new();
     for id in AGENT_IDS {
         if !agents.is_enabled(id) {
@@ -511,7 +511,7 @@ pub fn list_agents(state: State<crate::config::ConfigState>) -> Vec<AgentInfo> {
 }
 
 #[tauri::command]
-pub fn agent_states(state: State<AgentCenter>) -> Vec<AgentSession> {
+pub fn agent_states(state: State<Arc<AgentCenter>>) -> Vec<AgentSession> {
     state.inner().snapshot()
 }
 
