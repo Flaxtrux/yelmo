@@ -60,10 +60,12 @@
 
   async function chooseAgentsEnabled(enabled: boolean) {
     apply(await setAgentsEnabled(enabled));
+    await loadAgents().catch((error) => console.error('No se pudieron cargar los agentes', error));
   }
 
   async function chooseAgent(id: string, enabled: boolean) {
     apply(await setAgentEnabled(id, enabled));
+    await loadAgents().catch((error) => console.error('No se pudieron cargar los agentes', error));
   }
 
   function name(entry: Theme): string {
