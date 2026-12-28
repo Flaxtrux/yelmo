@@ -162,7 +162,7 @@
           aria-pressed={config.agents.enabled}
           onclick={() => chooseAgentsEnabled(!config.agents.enabled)}
         >
-          {t('agents.enabled')}
+          {t(config.agents.enabled ? 'agents.enabled' : 'agents.disabled')}
         </button>
       </div>
     </div>
@@ -175,7 +175,7 @@
             aria-pressed={entry.enabled}
             onclick={() => chooseAgent(entry.id, !entry.enabled)}
           >
-            {t('agents.enabled')}
+            {t(entry.enabled ? 'agents.enabled' : 'agents.disabled')}
           </button>
         </div>
       </div>

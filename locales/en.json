@@ -28,6 +28,7 @@
     "general": "AI agents",
     "opencode": "OpenCode",
     "claudeCode": "Claude Code",
-    "codex": "Codex CLI"
+    "codex": "Codex CLI",
+    "disabled": "Disabled"
   }
 }

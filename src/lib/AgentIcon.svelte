@@ -52,6 +52,9 @@
     }
     ctx.clearRect(0, 0, 16, 16);
     if (!worst) return;
+    ctx.fillStyle =
+      getComputedStyle(document.documentElement).getPropertyValue('--color-light').trim() ||
+      '#dfe4ee';
     const cells = patterns[worst] ?? patterns.active;
     for (const [x, y] of cells) {
       ctx.fillRect(x, y, 1, 1);
