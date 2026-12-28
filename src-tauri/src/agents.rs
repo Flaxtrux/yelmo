@@ -118,16 +118,6 @@ fn app_dir() -> Option<PathBuf> {
 }
 
 
-fn debug_log(message: &str) {
-    use std::io::Write;
-    if let Some(dir) = app_dir() {
-        let _ = fs::create_dir_all(&dir);
-        if let Ok(mut file) = fs::OpenOptions::new().create(true).append(true).open(dir.join("debug-yelmo.log")) {
-            let _ = writeln!(file, "{message}");
-        }
-    }
-}
-
 fn user_home() -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     {
@@ -354,7 +344,6 @@ export const YelmoAgents = async (ctx) => ({
 
 fn write_hook_script() -> Result<(), String> {
     let path = hook_script_path().ok_or_else(|| "no hay carpeta de configuración".to_string())?;
-    debug_log(&format!("write_hook_script start path={}", path.display()));
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|error| format!("no se pudo crear el directorio de gancho: {error}"))?;
     }
@@ -363,24 +352,12 @@ fn write_hook_script() -> Result<(), String> {
     } else {
         bash_script()
     };
-    let result = fs::write(&path, source);
-    debug_log(&format!("write_hook_script result={:?} exists={}", result.as_ref().map(|_| ()).map_err(|e| e.to_string()), path.exists()));
-    if let Ok(entries) = fs::read_dir(path.parent().unwrap()) {
-        let names: Vec<String> = entries.filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().into_owned()).collect();
-        debug_log(&format!("hooks dir listing={:?}", names));
-    }
-    if path.exists() {
-        if let Some(dir) = app_dir() {
-            let _ = fs::copy(&path, dir.join("debug-hook-copy.ps1"));
-        }
-    }
-    result.map_err(|error| format!("no se pudo escribir el script de gancho: {error}"))
+    fs::write(&path, source).map_err(|error| format!("no se pudo escribir el script de gancho: {error}"))
 }
 
 // ---------- setup / teardown ----------
 
 fn setup_agent(_app: &AppHandle, agent: &str) -> Result<(), String> {
-    debug_log(&format!("setup_agent start {agent}"));
     for path in managed_files(agent) {
         if path.exists() {
             let _ = fs::copy(&path, backup_path(&path));
@@ -403,12 +380,10 @@ fn setup_agent(_app: &AppHandle, agent: &str) -> Result<(), String> {
     if matches!(agent, "claude-code" | "codex") {
         write_hook_script()?;
     }
-    debug_log(&format!("setup_agent done {agent}"));
     Ok(())
 }
 
 fn teardown_agent(agent: &str) {
-    debug_log(&format!("teardown_agent {agent}"));
     for path in managed_files(agent) {
         restore_file(&path);
     }
@@ -442,7 +417,6 @@ fn set_active(agent: &str, active: bool) {
 }
 
 pub fn sync(app: &AppHandle, agents: &crate::config::AgentsConfig) {
-    debug_log(&format!("sync enabled={} opencode={} claude={} codex={}", agents.enabled, agents.open_code, agents.claude_code, agents.codex));
     for id in AGENT_IDS {
         if agents.is_enabled(id) {
             if !active_agents().contains(id) {
@@ -573,5 +547,19 @@ mod tests {
         assert!(is_known_agent("claude-code"));
         assert!(is_known_agent("codex"));
         assert!(!is_known_agent("desconocido"));
+    }
+
+    #[test]
+    fn el_script_de_gancho_no_pertenece_a_un_solo_agente() {
+        for id in AGENT_IDS {
+            for path in managed_files(id) {
+                let name = path
+                    .file_name()
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                assert_ne!(name, "normalize.ps1");
+                assert_ne!(name, "normalize.sh");
+            }
+        }
     }
 }
