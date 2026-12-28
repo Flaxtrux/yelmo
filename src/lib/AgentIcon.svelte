@@ -11,36 +11,28 @@
     finished: 0,
   };
 
+  const allCells = Array.from(
+    { length: 256 },
+    (_, index): [number, number] => [Math.floor(index / 16), index % 16],
+  );
+
+  function symmetricCells(predicate: (dx: number, dy: number) => boolean): Array<[number, number]> {
+    return allCells.filter(([x, y]) => predicate(2 * x - 15, 2 * y - 15));
+  }
+
   const patterns: Record<string, Array<[number, number]>> = {
-    active: Array.from({ length: 256 }, (_, index) => [
-      Math.floor(index / 16),
-      index % 16,
-    ]),
-    working: Array.from({ length: 16 }, (_, index) => [index, index]),
-    waiting_permission: Array.from({ length: 16 }, (_, index) => index).flatMap(
-      (i): Array<[number, number]> => {
-        const cells: Array<[number, number]> = [];
-        if (i >= 2 && i <= 13) {
-          cells.push([7, i], [8, i], [i, 7], [i, 8]);
-        }
-        return cells;
-      },
+    active: allCells,
+    working: symmetricCells((dx, dy) => Math.abs(dx) + Math.abs(dy) === 14),
+    waiting_permission: symmetricCells(
+      (dx, dy) =>
+        (Math.abs(dx) === 1 && Math.abs(dy) <= 11) ||
+        (Math.abs(dy) === 1 && Math.abs(dx) <= 11),
     ),
-    finished: [
-      [0, 0],
-      [1, 1],
-      [2, 2],
-      [2, 3],
-      [3, 3],
-    ],
-    error: [
-      [0, 0],
-      [0, 15],
-      [15, 0],
-      [15, 15],
-      [7, 8],
-      [8, 7],
-    ],
+    finished: symmetricCells((dx, dy) => {
+      const radius = dx * dx + dy * dy;
+      return radius >= 65 && radius <= 169;
+    }),
+    error: symmetricCells((dx, dy) => Math.abs(dx) === Math.abs(dy)),
   };
 
   $effect(() => {
