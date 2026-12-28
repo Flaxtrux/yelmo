@@ -375,7 +375,11 @@ fn write_hook_script() -> Result<(), String> {
     match fs::write(&path, source) {
         Ok(_) => {
             if let Some(dir) = app_dir() {
-                let _ = std::fs::write(dir.join("debug-write-hook.log"), format!("write ok path={}\n", path.display()));
+                let listing = path.parent()
+                    .and_then(|parent| fs::read_dir(parent).ok())
+                    .map(|entries| entries.filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().into_owned()).collect::<Vec<_>>().join(","))
+                    .unwrap_or_else(|| "no-dir".to_string());
+                let _ = std::fs::write(dir.join("debug-write-hook.log"), format!("write ok path={} exists={} listing=[{}]\n", path.display(), path.exists(), listing));
             }
             Ok(())
         }
