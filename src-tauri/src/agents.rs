@@ -189,16 +189,37 @@ fn backup_path(path: &Path) -> PathBuf {
     path.with_file_name(name)
 }
 
-fn restore_file(path: &Path) {
+fn marker_path(path: &Path) -> PathBuf {
+    let mut name = path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    name.push_str(".yelmo-created");
+    path.with_file_name(name)
+}
+
+fn backup_original(path: &Path) {
+    if backup_path(path).exists() || marker_path(path).exists() {
+        return;
+    }
     if path.exists() {
-        let backup = backup_path(path);
-        if backup.exists() {
-            if fs::copy(&backup, path).is_err() {
-                let _ = fs::remove_file(path);
-            }
-        } else {
+        let _ = fs::copy(path, backup_path(path));
+    } else {
+        let _ = fs::write(marker_path(path), b"");
+    }
+}
+
+fn restore_file(path: &Path) {
+    let backup = backup_path(path);
+    let marker = marker_path(path);
+    if backup.exists() {
+        if fs::copy(&backup, path).is_err() {
             let _ = fs::remove_file(path);
         }
+        let _ = fs::remove_file(&backup);
+    } else if marker.exists() {
+        let _ = fs::remove_file(path);
+        let _ = fs::remove_file(&marker);
     }
 }
 
@@ -359,9 +380,7 @@ fn write_hook_script() -> Result<(), String> {
 
 fn setup_agent(_app: &AppHandle, agent: &str) -> Result<(), String> {
     for path in managed_files(agent) {
-        if path.exists() {
-            let _ = fs::copy(&path, backup_path(&path));
-        }
+        backup_original(&path);
     }
     match agent {
         "claude-code" => setup_claude_code()?,
@@ -399,15 +418,14 @@ fn teardown_agent(agent: &str) {
     }
 }
 
+static ACTIVE: std::sync::LazyLock<Mutex<HashSet<String>>> =
+    std::sync::LazyLock::new(|| Mutex::new(HashSet::new()));
+
 fn active_agents() -> HashSet<String> {
-    static ACTIVE: std::sync::LazyLock<Mutex<HashSet<String>>> =
-        std::sync::LazyLock::new(|| Mutex::new(HashSet::new()));
     lock(&ACTIVE).clone()
 }
 
 fn set_active(agent: &str, active: bool) {
-    static ACTIVE: std::sync::LazyLock<Mutex<HashSet<String>>> =
-        std::sync::LazyLock::new(|| Mutex::new(HashSet::new()));
     let mut set = lock(&ACTIVE);
     if active {
         set.insert(agent.to_string());
@@ -547,6 +565,14 @@ mod tests {
         assert!(is_known_agent("claude-code"));
         assert!(is_known_agent("codex"));
         assert!(!is_known_agent("desconocido"));
+    }
+
+    #[test]
+    fn activa_y_desactiva_agentes() {
+        set_active("prueba-agente", true);
+        assert!(active_agents().contains("prueba-agente"));
+        set_active("prueba-agente", false);
+        assert!(!active_agents().contains("prueba-agente"));
     }
 
     #[test]
