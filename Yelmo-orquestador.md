@@ -14,6 +14,11 @@
 
 ## Phase 3 Implementation Notes (AI agents)
 
+Estado verificado en la VM (build final de CI):
+- Config con `agents` (apagado por defecto); al arrancar con `claudeCode: true`, se crea `%USERPROFILE%\.claude\settings.json` con el bloque `hooks` (Notification, PermissionRequest, SessionEnd, SessionStart, Stop, UserPromptSubmit) y el comando apunta a `%APPDATA%\Yelmo\hooks\normalize.ps1`.
+- Simulación de un hook de Claude Code (`UserPromptSubmit`) escribió el evento crudo en `%APPDATA%\Yelmo\agent-events\claude-code-s1.json` con el formato correcto; el monitor lo ingestó y emitió `agents-updated`.
+- No verificado en la VM: creación del script `normalize.ps1` (el directorio `hooks` se crea pero el archivo no aparece), desactivar un agente (los archivos quedan), la UI de Ajustes (filas de agentes) y el icono del notch.
+
 - Config gains `agents` settings (enabled, openCode, claudeCode, codex), all false by default.
 - `src-tauri/src/agents.rs`: agent registry (opencode, claude-code, codex), raw event parsing, session state mapping, monitor thread that polls `%APPDATA%\Yelmo\agent-events` every 500 ms and emits `agents-updated`.
 - Activating an agent writes: Claude Code -> `%USERPROFILE%\.claude\settings.json` (hooks block), Codex -> `%USERPROFILE%\.codex\hooks.json`, OpenCode -> plugin file in `%APPDATA%\opencode\plugins\yelmo-agents.js`; and a shared hook script `%APPDATA%\Yelmo\hooks\normalize.ps1` (Windows) / `normalize.sh` (Linux).
