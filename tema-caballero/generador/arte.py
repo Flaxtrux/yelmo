@@ -219,8 +219,8 @@ for name, p in SKIES.items():
     frames[0].resize((1920, 1080), Image.NEAREST).convert("RGB").save(OUT / f"fondo/{name}-1920x1080.png")
 
 # --- Caballero 32x32 ---
-INK, STEEL, LIGHT, SHADE = rgb("1d1b29"), rgb("9aa3b5"), rgb("dfe4ee"), rgb("646c82")
-RED, REDD, GOLD, BOOT, BLADE = rgb("c63d4f"), rgb("8a2a40"), rgb("e3b04b"), rgb("4a3530"), rgb("eef3fa")
+INK, STEEL, LIGHT, SHADE = rgb("22303c"), rgb("9aa3b5"), rgb("dfe4ee"), rgb("5b7a8c")
+RED, REDD, GOLD, BOOT, BLADE = rgb("c63d4f"), rgb("8a2a40"), rgb("ff6b6b"), rgb("4a3530"), rgb("eef3fa")
 
 def outline(im):
     out = im.copy()
@@ -351,8 +351,8 @@ ANIMS = {
 }
 
 PALETTE = {
-    "ink": "1d1b29", "surface": "2b2e47", "panel": "3a3e5b", "muted": "646c82",
-    "steel": "9aa3b5", "light": "dfe4ee", "accent": "e3b04b", "red": "c63d4f",
+    "ink": "22303c", "surface": "2f4858", "panel": "3d5a6c", "muted": "5b7a8c",
+    "steel": "9aa3b5", "light": "dfe4ee", "accent": "ff6b6b", "red": "ff6b6b",
     "redDark": "8a2a40", "boot": "4a3530", "blade": "eef3fa", "skin": "e8b48c",
     "hair": "6b4632", "stone": "6d6866", "glow": "ffd86b",
 }
@@ -387,13 +387,13 @@ def panel(fill, name, notch=False):
     d.rectangle((4, 0 if notch else 4, 19, 19), fill=rgb(fill))
     im.save(OUT / f"interfaz/{name}.png")
 
-panel("2b2e47", "notch", notch=True)
-panel("3a3e5b", "panel")
-panel("2b2e47", "boton")
-panel("646c82", "boton-pulsado")
+panel("2f4858", "notch", notch=True)
+panel("3d5a6c", "panel")
+panel("2f4858", "boton")
+panel("5b7a8c", "boton-pulsado")
 (OUT / "theme.json").write_text(json.dumps(theme, indent=2, ensure_ascii=False))
 
-contact = Image.new("RGBA", (128, 32 * len(preview)), rgb("3a3e5b"))
+contact = Image.new("RGBA", (128, 32 * len(preview)), rgb("3d5a6c"))
 for i, s in enumerate(preview):
     contact.alpha_composite(s, (0, 32 * i))
 contact.resize((128 * 6, contact.height * 6), Image.NEAREST).save("/tmp/caballero.png")
